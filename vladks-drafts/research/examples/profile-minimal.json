@@ -1,0 +1,47 @@
+{
+  "$schema": "https://claude-flow.dev/schemas/agent-profile.json",
+  "version": "1.0.0",
+  "name": "minimal",
+  "description": "Minimal agent set for simple projects - only essential agents",
+  "extends": null,
+
+  "agents": {
+    "include": [
+      "coder",
+      "reviewer",
+      "tester",
+      "planner"
+    ],
+
+    "exclude": [
+      "*-coordinator",
+      "*-manager",
+      "byzantine-*",
+      "raft-*",
+      "gossip-*",
+      "quorum-*",
+      "mesh-*",
+      "hierarchical-*",
+      "adaptive-*",
+      "crdt-*",
+      "consensus-*",
+      "performance-benchmarker",
+      "collective-intelligence-coordinator",
+      "swarm-memory-manager"
+    ]
+  },
+
+  "context": {
+    "maxAgents": 3,
+    "topology": "sequential",
+    "complexity": "low"
+  },
+
+  "metadata": {
+    "author": "claude-flow-team",
+    "created": "2024-01-15",
+    "lastModified": "2024-01-15",
+    "tags": ["minimal", "simple", "essential"],
+    "useCase": "Small projects, prototypes, learning"
+  }
+}

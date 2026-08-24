@@ -1,0 +1,176 @@
+```mermaid
+graph TD
+    A[Agent Request: 'coder'] --> B{Check Override}
+    B -->|Found| C[Load from agents-override/]
+    B -->|Not Found| D{Check Custom}
+    D -->|Found| E[Load from agents-custom/]
+    D -->|Not Found| F[Load from agents/ upstream]
+
+    C --> G[Apply Profile Filter]
+    E --> G
+    F --> G
+
+    G --> H{In Profile Include?}
+    H -->|Yes| I{In Profile Exclude?}
+    H -->|No Include List| I
+    I -->|Not Excluded| J[Return Agent]
+    I -->|Excluded| K[Return Null]
+    H -->|No| K
+
+    style C fill:#ff6b6b
+    style E fill:#4ecdc4
+    style F fill:#95e1d3
+    style J fill:#45b7d1
+    style K fill:#f38181
+
+    subgraph Priority System
+        C
+        E
+        F
+    end
+
+    subgraph Profile Filtering
+        G
+        H
+        I
+    end
+```
+
+```mermaid
+graph LR
+    subgraph Project Directory
+        A[.claude/] --> B[agents/]
+        A --> C[agents-custom/]
+        A --> D[agents-override/]
+        A --> E[profiles/]
+
+        B --> B1[core/]
+        B --> B2[consensus/]
+        B --> B3[swarm/]
+
+        C --> C1[api-doc-generator.md]
+        C --> C2[custom-reviewer.md]
+
+        D --> D1[coder.md]
+        D --> D2[tester.md]
+
+        E --> E1[default.json]
+        E --> E2[frontend.json]
+        E --> E3[backend.json]
+    end
+
+    style B fill:#95e1d3,stroke:#333,stroke-width:2px
+    style C fill:#4ecdc4,stroke:#333,stroke-width:2px
+    style D fill:#ff6b6b,stroke:#333,stroke-width:2px
+    style E fill:#45b7d1,stroke:#333,stroke-width:2px
+```
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant CLI
+    participant Loader as AgentLoaderV2
+    participant Profile as ProfileManager
+    participant FS as FileSystem
+
+    User->>CLI: claude-flow profile activate frontend
+    CLI->>Profile: loadProfile('frontend')
+    Profile->>FS: Read profiles/frontend.json
+    FS-->>Profile: Profile Config
+    Profile->>Profile: Parse & Validate
+    Profile->>Profile: Apply Inheritance
+    Profile-->>CLI: Profile Loaded
+    CLI-->>User: ✓ Activated: frontend
+
+    User->>CLI: claude-flow sparc run coder "build API"
+    CLI->>Loader: getAgent('coder')
+    Loader->>FS: Check agents-override/coder.md
+
+    alt Override Exists
+        FS-->>Loader: Override Content
+        Loader->>Loader: Parse Override
+    else No Override
+        Loader->>FS: Check agents-custom/coder.md
+        alt Custom Exists
+            FS-->>Loader: Custom Content
+        else No Custom
+            Loader->>FS: Read agents/core/coder.md
+            FS-->>Loader: Core Content
+        end
+    end
+
+    Loader->>Profile: applyProfileFilter(agent)
+    Profile->>Profile: Check Include/Exclude
+    Profile-->>Loader: Filtered Agent
+    Loader-->>CLI: Agent Definition
+    CLI->>CLI: Execute Task
+    CLI-->>User: ✓ Task Complete
+```
+
+```mermaid
+flowchart TD
+    Start([User Creates Custom Agent]) --> Create[Create .md file in agents-custom/]
+    Create --> Frontmatter[Add YAML Frontmatter]
+    Frontmatter --> Content[Write Agent Instructions]
+    Content --> Register{Add to Profile?}
+
+    Register -->|Yes| ProfilePath[Update profile JSON]
+    ProfilePath --> AddCustom[Add to 'custom' section]
+
+    Register -->|No| Skip[Skip Profile]
+
+    AddCustom --> Test[Test Agent]
+    Skip --> Test
+
+    Test --> Run[claude-flow sparc run agent-name]
+    Run --> Works{Works?}
+
+    Works -->|Yes| Commit[Commit Profile Only]
+    Works -->|No| Debug[Debug Agent]
+    Debug --> Content
+
+    Commit --> Share{Share with Team?}
+    Share -->|Yes| ShareFile[Share .md file separately]
+    Share -->|No| Keep[Keep in .gitignore]
+
+    Keep --> End([Done])
+    ShareFile --> End
+
+    style Create fill:#4ecdc4
+    style Test fill:#ffd93d
+    style Commit fill:#6bcf7f
+    style Share fill:#ff6b6b
+```
+
+```mermaid
+pie title Agent Loading Sources
+    "Core Agents (Upstream)" : 54
+    "Custom Agents (User)" : 8
+    "Override Agents (Modified)" : 3
+    "Excluded by Profile" : 15
+```
+
+```mermaid
+gantt
+    title Agent Overlay System Implementation Timeline
+    dateFormat YYYY-MM-DD
+    section Phase 1: Core
+    AgentLoaderV2 Implementation     :2024-01-15, 3d
+    Profile System                   :2024-01-17, 2d
+    Basic CLI Commands              :2024-01-18, 2d
+
+    section Phase 2: Features
+    Profile Inheritance             :2024-01-20, 2d
+    Wildcard Patterns              :2024-01-21, 1d
+    Environment Variables          :2024-01-22, 1d
+
+    section Phase 3: Polish
+    Testing Suite                  :2024-01-23, 3d
+    Documentation                  :2024-01-24, 2d
+    Migration Tools               :2024-01-26, 2d
+
+    section Phase 4: Release
+    Beta Testing                   :2024-01-28, 5d
+    Bug Fixes                     :2024-02-02, 3d
+    Release v3.0.0                :2024-02-05, 1d
+```

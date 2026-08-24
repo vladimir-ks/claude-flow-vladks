@@ -1,0 +1,51 @@
+{
+  "$schema": "https://claude-flow.dev/schemas/agent-profile.json",
+  "version": "1.0.0",
+  "name": "data-science",
+  "description": "Machine Learning and Data Science projects with Python",
+  "extends": null,
+
+  "agents": {
+    "include": [
+      "researcher",
+      "coder",
+      "ml-developer",
+      "code-analyzer",
+      "performance-benchmarker",
+      "tester",
+      "reviewer"
+    ],
+
+    "exclude": [
+      "*-coordinator",
+      "*-manager",
+      "mobile-dev",
+      "dev-backend-*",
+      "ops-cicd-*",
+      "github-*",
+      "api-docs"
+    ],
+
+    "override": {},
+
+    "custom": {}
+  },
+
+  "context": {
+    "language": "python",
+    "frameworks": ["pytorch", "tensorflow", "scikit-learn"],
+    "notebook": "jupyter",
+    "dataProcessing": ["pandas", "numpy"],
+    "visualization": ["matplotlib", "plotly"],
+    "maxAgents": 4,
+    "topology": "sequential"
+  },
+
+  "metadata": {
+    "author": "claude-flow-team",
+    "created": "2024-01-15",
+    "lastModified": "2024-01-15",
+    "tags": ["ml", "data-science", "python", "ai"],
+    "useCase": "Machine learning models, data analysis, research"
+  }
+}

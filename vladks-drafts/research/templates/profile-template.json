@@ -1,0 +1,49 @@
+{
+  "$schema": "https://claude-flow.dev/schemas/agent-profile.json",
+  "version": "1.0.0",
+  "name": "my-profile",
+  "description": "Description of this profile",
+  "extends": null,
+
+  "agents": {
+    "include": [
+      "coder",
+      "reviewer",
+      "tester",
+      "planner",
+      "researcher"
+    ],
+
+    "exclude": [
+      "*-coordinator",
+      "*-manager",
+      "byzantine-*",
+      "raft-*",
+      "gossip-*",
+      "quorum-*"
+    ],
+
+    "override": {
+      "coder": "agents-override/coder-custom.md"
+    },
+
+    "custom": {
+      "my-custom-agent": "agents-custom/my-custom-agent.md"
+    }
+  },
+
+  "context": {
+    "framework": "react",
+    "language": "typescript",
+    "testFramework": "jest",
+    "maxAgents": 5,
+    "topology": "mesh"
+  },
+
+  "metadata": {
+    "author": "your-name",
+    "created": "2024-01-15",
+    "lastModified": "2024-01-15",
+    "tags": ["frontend", "react", "typescript"]
+  }
+}

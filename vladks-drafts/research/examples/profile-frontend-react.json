@@ -1,0 +1,54 @@
+{
+  "$schema": "https://claude-flow.dev/schemas/agent-profile.json",
+  "version": "1.0.0",
+  "name": "frontend-react",
+  "description": "React/TypeScript frontend development with modern tooling",
+  "extends": null,
+
+  "agents": {
+    "include": [
+      "coder",
+      "reviewer",
+      "tester",
+      "planner",
+      "researcher",
+      "mobile-dev",
+      "code-analyzer",
+      "api-docs"
+    ],
+
+    "exclude": [
+      "byzantine-*",
+      "raft-*",
+      "gossip-*",
+      "quorum-*",
+      "crdt-*",
+      "consensus-*",
+      "ml-developer",
+      "dev-backend-*",
+      "ops-cicd-*"
+    ],
+
+    "override": {},
+
+    "custom": {}
+  },
+
+  "context": {
+    "framework": "react",
+    "language": "typescript",
+    "testFramework": "jest",
+    "styling": "tailwind",
+    "stateManagement": "zustand",
+    "maxAgents": 5,
+    "topology": "mesh"
+  },
+
+  "metadata": {
+    "author": "claude-flow-team",
+    "created": "2024-01-15",
+    "lastModified": "2024-01-15",
+    "tags": ["frontend", "react", "typescript", "jest"],
+    "useCase": "React web applications, component libraries, SPAs"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://claude-flow.dev/schemas/agent-profile.json",
+  "version": "1.0.0",
+  "name": "fullstack",
+  "description": "Full-stack development with frontend and backend capabilities",
+  "extends": null,
+
+  "agents": {
+    "include": [
+      "coder",
+      "reviewer",
+      "tester",
+      "planner",
+      "researcher",
+      "dev-backend-api",
+      "mobile-dev",
+      "docs-api-openapi",
+      "ops-cicd-github",
+      "code-analyzer",
+      "security-manager",
+      "system-architect"
+    ],
+
+    "exclude": [
+      "byzantine-*",
+      "raft-*",
+      "gossip-*",
+      "quorum-*",
+      "crdt-*",
+      "ml-developer"
+    ],
+
+    "override": {},
+
+    "custom": {}
+  },
+
+  "context": {
+    "frontend": {
+      "framework": "react",
+      "language": "typescript",
+      "styling": "tailwind"
+    },
+    "backend": {
+      "framework": "express",
+      "language": "typescript",
+      "database": "postgresql"
+    },
+    "deployment": {
+      "platform": "vercel",
+      "ci": "github-actions"
+    },
+    "maxAgents": 8,
+    "topology": "mesh"
+  },
+
+  "metadata": {
+    "author": "claude-flow-team",
+    "created": "2024-01-15",
+    "lastModified": "2024-01-15",
+    "tags": ["fullstack", "react", "nodejs", "typescript"],
+    "useCase": "Complete web applications with frontend and backend"
+  }
+}

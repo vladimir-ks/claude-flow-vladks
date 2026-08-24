@@ -1,0 +1,57 @@
+{
+  "$schema": "https://claude-flow.dev/schemas/agent-profile.json",
+  "version": "1.0.0",
+  "name": "backend-node",
+  "description": "Node.js/TypeScript backend development with API focus",
+  "extends": null,
+
+  "agents": {
+    "include": [
+      "coder",
+      "reviewer",
+      "tester",
+      "planner",
+      "researcher",
+      "dev-backend-api",
+      "docs-api-openapi",
+      "ops-cicd-github",
+      "security-manager",
+      "code-analyzer",
+      "performance-benchmarker"
+    ],
+
+    "exclude": [
+      "mobile-dev",
+      "ml-developer",
+      "byzantine-*",
+      "raft-*",
+      "gossip-*",
+      "quorum-*",
+      "crdt-*"
+    ],
+
+    "override": {},
+
+    "custom": {}
+  },
+
+  "context": {
+    "framework": "express",
+    "language": "typescript",
+    "testFramework": "jest",
+    "database": "postgresql",
+    "orm": "prisma",
+    "authentication": "jwt",
+    "documentation": "openapi",
+    "maxAgents": 6,
+    "topology": "mesh"
+  },
+
+  "metadata": {
+    "author": "claude-flow-team",
+    "created": "2024-01-15",
+    "lastModified": "2024-01-15",
+    "tags": ["backend", "api", "nodejs", "typescript"],
+    "useCase": "REST APIs, GraphQL servers, microservices"
+  }
+}
