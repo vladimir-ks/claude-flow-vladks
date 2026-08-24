@@ -1,9 +1,15 @@
-# Hub gitlink, reachability, consumers, and final placement
+# Historical Stage B hub placement receipt
+
+Status: `VOID AS CURRENT / SUPERSEDED BY repo-finish-terminal.md`.
+
+This file records the accepted Stage B product frontier at `e353165`. The standalone checkout was
+subsequently retired after encrypted external recovery, and the hub gitlink was advanced by the Repo
+Finish goal. Use `repo-finish-terminal.md` plus the live hub gitlink for current placement evidence.
 
 Canonical checkout:
 `/Users/vmks/_IT_Projects/_dev_tools/vladks-brand-developments/claude-flow`
 
-Final placement disposition: `PLACED / HUB-REGISTERED / CLEAN / REMOTE-REACHABLE`.
+Historical placement disposition: `PLACED / HUB-REGISTERED / CLEAN / REMOTE-REACHABLE`.
 
 ## Registration and reachability
 
