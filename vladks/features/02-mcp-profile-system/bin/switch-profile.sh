@@ -9,7 +9,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
 SETTINGS_FILE="$PROJECT_ROOT/.claude/settings.json"
 PROFILES_DIR="$SCRIPT_DIR/../profiles"
 
@@ -91,7 +91,7 @@ apply_profile() {
     # Check if profile has tool groups config (for future Level 2 implementation)
     if jq -e '.env.CLAUDE_FLOW_TOOL_GROUPS' "$profile_file" > /dev/null 2>&1; then
         local tool_groups=$(jq -r '.env.CLAUDE_FLOW_TOOL_GROUPS' "$profile_file")
-        jq --arg groups "$tool_groups" '.env.CLAUDE_FLOW_TOOL_GROUPS = $arg' "$SETTINGS_FILE.tmp" > "$SETTINGS_FILE.tmp2"
+        jq --arg groups "$tool_groups" '.env.CLAUDE_FLOW_TOOL_GROUPS = $groups' "$SETTINGS_FILE.tmp" > "$SETTINGS_FILE.tmp2"
         mv "$SETTINGS_FILE.tmp2" "$SETTINGS_FILE.tmp"
     fi
 

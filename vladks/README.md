@@ -13,23 +13,30 @@ This directory contains production-ready enhancements to claude-flow for the vla
 
 ```
 vladks/
-├── agents/          # Custom agent definitions (0 agents)
-├── features/        # Implemented enhancements (1 feature)
+├── agents/          # Custom agent definitions (1 agent)
+├── features/        # Implemented enhancements (2 features)
+│   ├── 01-local-build-installation/
 │   └── 02-mcp-profile-system/
-├── docs/            # Final documentation (0 docs)
+├── docs/            # Final documentation (3 guides)
 ├── CLAUDE.md        # Rules for this directory
 └── README.md        # This file
 ```
 
 ---
 
-## 🤖 Custom Agents (0)
+## 🤖 Custom Agents (1)
 
-*No production agents yet. See `vladks-drafts/` for work in progress.*
+- [`install-local-build.md`](./agents/install-local-build.md) — installs and validates a local fork build.
 
 ---
 
-## ⚡ Features (1)
+## ⚡ Features (2)
+
+### 01-local-build-installation
+**Status**: ✅ Production Ready
+**Location**: `vladks/features/01-local-build-installation/`
+
+Provides the tested workflow, agent contract, user guide, and troubleshooting material for installing a local fork build.
 
 ### 02-mcp-profile-system
 **Status**: 📋 Specification Complete
@@ -63,9 +70,11 @@ Enable 60-89% context reduction in claude-flow through profile-based MCP configu
 
 ---
 
-## 📚 Documentation (0)
+## 📚 Documentation (3)
 
-*No standalone documentation yet. See feature-specific docs above.*
+- [Installing a local build](./docs/installing-local-build.md)
+- [Local install quick reference](./docs/local-install-quickref.md)
+- [Troubleshooting local installation](./docs/troubleshooting-local-install.md)
 
 ---
 
