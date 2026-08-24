@@ -2,7 +2,10 @@
 
 Stamp: 2026-08-24. Scope: `vladimir-ks/claude-flow-vladks` repository family only.
 
-Terminal disposition: `HOLD / CLEAN-AND-REMOTE-REACHABLE / RECOVERY-OWNED-STANDALONE`.
+Historical disposition: `VOID / SUPERSEDED BY repo-finish-terminal.md`.
+
+The advisory disk-floor HOLD was cleared when an existing encrypted external recovery surface was
+discovered and proven. This file remains as the exact pre-retirement snapshot; it is not current state.
 
 ## Exact current state
 

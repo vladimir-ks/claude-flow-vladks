@@ -22,6 +22,7 @@ repository family only; it does not claim completion of the workspace-convergenc
 - [Standalone retention and clearing condition](standalone-retention.md)
 - [Hub gitlink, reachability, consumers, and placement](hub-placement.md)
 - [Repo Finish disk-floor HOLD receipt](repo-finish-hold.md)
+- [Repo Finish terminal retirement receipt](repo-finish-terminal.md)
 
 These receipts are additive. The verified preservation bundle remains the recovery authority for
 ignored settings/runtime bytes and is intentionally not committed or pushed.
