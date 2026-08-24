@@ -1,0 +1,53 @@
+{
+  "profileName": "offline",
+  "description": "API-free configuration - no internet/API access required, maximum cost control",
+  "version": "1.0.0",
+  "author": "vladks",
+  "contextSavings": "85% (113k tokens estimated)",
+  "enabledMcpjsonServers": ["claude-flow"],
+  "env": {
+    "CLAUDE_FLOW_TOOL_GROUPS": "core,memory,workflows,performance"
+  },
+  "useCase": [
+    "No internet access available",
+    "Maximum cost control (zero API fees)",
+    "Privacy-sensitive work",
+    "Offline development",
+    "Local-only requirements"
+  ],
+  "features": {
+    "available": [
+      "Swarm coordination (local)",
+      "Memory persistence (SQLite)",
+      "Workflow automation (local)",
+      "Performance monitoring",
+      "Local agent spawning",
+      "File-based coordination"
+    ],
+    "unavailable": [
+      "GitHub integration (API required)",
+      "Neural training (optional, can work offline)",
+      "Cloud sandboxes (flow-nexus)",
+      "Blockchain payments",
+      "Remote collaboration features"
+    ]
+  },
+  "performanceImpact": {
+    "tokens": 20400,
+    "tools": 32,
+    "startupTime": "fast"
+  },
+  "toolGroups": {
+    "claude-flow": {
+      "enabled": ["core", "memory", "workflows", "performance"],
+      "disabled": ["github", "neural", "daa", "hooks"]
+    }
+  },
+  "notes": [
+    "100% offline capable",
+    "Zero API costs",
+    "Minimal MCP tool loading",
+    "Level 2 profile (requires tool group support)",
+    "Falls back to 'core' profile if Level 2 not implemented"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "profileName": "core",
+  "description": "claude-flow only - all core swarm features, API-free, local orchestration",
+  "version": "1.0.0",
+  "author": "vladks",
+  "contextSavings": "60% (80.1k tokens)",
+  "enabledMcpjsonServers": ["claude-flow"],
+  "useCase": [
+    "Standard development workflows",
+    "Basic swarm coordination",
+    "Local-only features",
+    "API-free usage",
+    "Most common use case"
+  ],
+  "features": {
+    "available": [
+      "Swarm initialization and coordination",
+      "Agent spawning and management",
+      "Task orchestration",
+      "Memory persistence (cross-session)",
+      "Workflow automation",
+      "Performance monitoring",
+      "Neural pattern learning (local)",
+      "Hooks system (automation)",
+      "All 88 claude-flow tools"
+    ],
+    "unavailable": [
+      "Advanced swarm topologies (mesh, hierarchical)",
+      "Byzantine fault tolerance",
+      "Cloud sandboxes (flow-nexus)",
+      "Blockchain payments",
+      "Jupyter notebook integration"
+    ]
+  },
+  "performanceImpact": {
+    "tokens": 52800,
+    "tools": 88,
+    "startupTime": "normal"
+  },
+  "notes": [
+    "Recommended default profile",
+    "100% API-free (no external dependencies)",
+    "Requires: npx claude-flow@alpha start"
+  ]
+}

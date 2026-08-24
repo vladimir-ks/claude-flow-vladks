@@ -1,0 +1,48 @@
+{
+  "profileName": "enhanced",
+  "description": "claude-flow + ruv-swarm - advanced topologies, consensus, load balancing",
+  "version": "1.0.0",
+  "author": "vladks",
+  "contextSavings": "49% (64.7k tokens)",
+  "enabledMcpjsonServers": ["claude-flow", "ruv-swarm"],
+  "useCase": [
+    "Complex multi-agent systems",
+    "Distributed consensus needed",
+    "Advanced swarm topologies",
+    "Large-scale coordination",
+    "Performance-critical work"
+  ],
+  "features": {
+    "available": [
+      "All core profile features (88 tools)",
+      "Advanced topologies (mesh, hierarchical, adaptive)",
+      "Byzantine fault tolerance",
+      "Raft consensus algorithm",
+      "Gossip-based coordination",
+      "CRDT state synchronization",
+      "Dynamic load balancing",
+      "Performance benchmarking",
+      "Collective intelligence coordination",
+      "All 112 tools (claude-flow + ruv-swarm)"
+    ],
+    "unavailable": [
+      "Cloud sandboxes (flow-nexus)",
+      "Blockchain payments",
+      "Jupyter notebook integration"
+    ]
+  },
+  "performanceImpact": {
+    "tokens": 68200,
+    "tools": 112,
+    "startupTime": "slightly slower"
+  },
+  "toolGroups": {
+    "claude-flow": ["core", "memory", "workflows", "github", "neural", "performance", "daa", "hooks"],
+    "ruv-swarm": ["topology", "consensus", "performance", "collective-intelligence"]
+  },
+  "notes": [
+    "For advanced users and complex systems",
+    "100% API-free (no external dependencies)",
+    "Requires: npx claude-flow@alpha start (with ruv-swarm support)"
+  ]
+}
