@@ -6,14 +6,17 @@ Disposition: `PROVEN / STANDALONE-RETIRED / ENCRYPTED-EXTERNAL-RECOVERY`.
 
 ## Recovery proof
 
-- Existing recovery surface: `r2-crypt:`, an alias to the configured `gdrive-crypt:` encrypted remote.
-- Remote object:
+- Primary recovery surface: `vladks-crypt:`, an existing encrypted private remote backed by the
+  operator-owned Google OAuth client.
+- Primary remote object:
+  `vladks-crypt:repo-recovery/claude-flow-vladks/20260824/standalone-complete.bundle`
+- Redundant legacy remote object:
   `r2-crypt:repo-recovery/claude-flow-vladks/20260824/standalone-complete.bundle`
-- Remote object ID: `1O1GtISswYwq0oqBCPHRULZs6RkNhZ1Hd`
+- Legacy remote object ID: `1O1GtISswYwq0oqBCPHRULZs6RkNhZ1Hd`.
 - Source and remote plaintext size: 329,199,763 bytes.
 - Source SHA-256: `160921c081d4bb3fe41203cd30e6cd441aa1bcd2f22986f6ec42b1f5cab94533`.
-- A complete download through the crypt layer matched the same size and SHA-256.
-- `git bundle verify` on the downloaded object passed and recorded complete history.
+- Complete independent downloads through both crypt layers matched the same size and SHA-256.
+- `git bundle verify` on each downloaded object passed and recorded complete history.
 - Downloaded refs:
   - `2b8e0f01e5b8dd473c3343181bfb06832997d87b` — standalone index.
   - `befec60bb61d61c9dc88ad20f2021fbdffbb454d` — shareable state.
@@ -21,9 +24,10 @@ Disposition: `PROVEN / STANDALONE-RETIRED / ENCRYPTED-EXTERNAL-RECOVERY`.
   - `ac793c12985c4bb6804c0586c92b11332bae75b0` — original standalone main.
 - The verification download was task-owned and removed after verification.
 
-No new storage service, bucket, subscription, infrastructure or credential was created. The copy used
-an existing encrypted remote with more than 1 TB free. Local-only settings/runtime bytes were never
-pushed to GitHub or emitted in evidence.
+No new storage service, bucket, subscription, infrastructure or credential was created. Both copies
+use existing encrypted remotes with more than 1 TB free. The primary copy removes reliance on rclone's
+shared Google OAuth client, which the provider reports will stop working during 2026. Local-only
+settings/runtime bytes were never pushed to GitHub or emitted in evidence.
 
 ## Pre-retirement gates
 
@@ -54,7 +58,8 @@ misattributed because filesystem accounting and concurrent host activity differ 
 
 Restore without history rewriting:
 
-1. Copy the encrypted object through `r2-crypt:` to a new approved local path.
+1. Copy the encrypted object through `vladks-crypt:` to a new approved local path. Use `r2-crypt:`
+   only as the redundant legacy source while its shared OAuth client remains available.
 2. Verify size, SHA-256 and `git bundle verify` against this receipt.
 3. Clone or fetch the required bundle ref; select `b0dfde78` for the byte-complete local state or
    `befec60b` for the shareable state.
