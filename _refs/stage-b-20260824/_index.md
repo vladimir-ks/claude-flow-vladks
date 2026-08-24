@@ -21,6 +21,7 @@ repository family only; it does not claim completion of the workspace-convergenc
 - [Semantic disposition](semantic-disposition.md)
 - [Standalone retention and clearing condition](standalone-retention.md)
 - [Hub gitlink, reachability, consumers, and placement](hub-placement.md)
+- [Repo Finish disk-floor HOLD receipt](repo-finish-hold.md)
 
 These receipts are additive. The verified preservation bundle remains the recovery authority for
 ignored settings/runtime bytes and is intentionally not committed or pushed.
