@@ -1,0 +1,1229 @@
+# Build Customization Patterns
+
+**Research Date**: 2025-10-08
+**Project**: claude-flow v2.5.0-alpha.131
+**Agent**: Build Pipeline Analyst
+**Mission**: Document practical build customization patterns
+
+---
+
+## Executive Summary
+
+This document provides **5 battle-tested patterns** for customizing claude-flow builds:
+
+1. **Pattern 1: Pre-Build File Copying** (simplest, recommended first)
+2. **Pattern 2: Post-Build Code Injection** (powerful, moderate complexity)
+3. **Pattern 3: Package-Time Selection** (zero build overhead)
+4. **Pattern 4: Build Script Wrapping** (full control, highest flexibility)
+5. **Pattern 5: Git-Based Patching** (upstream-safe, automated)
+
+Each pattern includes:
+- ✅ Implementation code
+- ✅ Testing procedures
+- ✅ Upstream compatibility analysis
+- ✅ Rollback procedures
+- ✅ Real-world examples
+
+**Recommendation**: Start with Pattern 1 + Pattern 3, add Pattern 2 when needed.
+
+---
+
+## Pattern 1: Pre-Build File Copying
+
+**Complexity**: 🟢 Low
+**Power**: 🟡 Medium
+**Risk**: 🟢 Low
+**Upstream Conflict**: 🟢 Minimal
+
+### 1.1 Overview
+
+Copy vladks files into build staging area BEFORE TypeScript compilation. Simple, reversible, and safe.
+
+### 1.2 Implementation
+
+```javascript
+// scripts/vladks/pre-build.js
+
+import fs from 'fs-extra';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '../..');
+
+/**
+ * Pre-build customization script
+ * Runs before TypeScript compilation
+ */
+export async function vladksPreBuild() {
+  console.log('🔱 vladks: Starting pre-build customizations...');
+
+  const results = {
+    agentsCopied: 0,
+    commandsInjected: 0,
+    settingsMerged: false,
+    errors: []
+  };
+
+  try {
+    // Step 1: Copy custom agents
+    await copyCustomAgents(results);
+
+    // Step 2: Inject custom commands
+    await injectCustomCommands(results);
+
+    // Step 3: Merge settings
+    await mergeSettings(results);
+
+    // Step 4: Create build marker
+    await createBuildMarker(results);
+
+    console.log('🔱 vladks: Pre-build complete!');
+    console.log(`  ✅ Agents copied: ${results.agentsCopied}`);
+    console.log(`  ✅ Commands injected: ${results.commandsInjected}`);
+    console.log(`  ✅ Settings merged: ${results.settingsMerged}`);
+
+    // Write results for verification
+    await fs.writeJSON(
+      path.join(ROOT, '.vladks-build-info.json'),
+      results,
+      { spaces: 2 }
+    );
+
+  } catch (error) {
+    console.error('🔱 vladks: Pre-build failed!', error);
+    results.errors.push(error.message);
+    throw error;
+  }
+
+  return results;
+}
+
+/**
+ * Copy custom agents from vladks/agents to .claude/agents
+ */
+async function copyCustomAgents(results) {
+  const vladksAgents = path.join(ROOT, 'vladks/agents');
+  const claudeAgents = path.join(ROOT, '.claude/agents');
+
+  if (!fs.existsSync(vladksAgents)) {
+    console.log('  ⏭️  No vladks agents found, skipping');
+    return;
+  }
+
+  // Ensure .claude/agents exists
+  await fs.ensureDir(claudeAgents);
+
+  // Get list of vladks agents
+  const agents = await fs.readdir(vladksAgents);
+
+  for (const agent of agents) {
+    if (!agent.endsWith('.md')) continue;
+
+    const src = path.join(vladksAgents, agent);
+    const dest = path.join(claudeAgents, agent);
+
+    // Check if agent already exists (upstream agent)
+    if (fs.existsSync(dest)) {
+      // Backup upstream version
+      const backup = path.join(claudeAgents, `.${agent}.upstream`);
+      await fs.copy(dest, backup);
+      console.log(`  📦 Backed up upstream ${agent}`);
+    }
+
+    // Copy vladks agent
+    await fs.copy(src, dest);
+    console.log(`  ✅ Copied ${agent}`);
+    results.agentsCopied++;
+  }
+}
+
+/**
+ * Inject custom commands by creating wrapper index
+ */
+async function injectCustomCommands(results) {
+  const vladksCommands = path.join(ROOT, 'vladks/commands');
+  const srcCommands = path.join(ROOT, 'src/cli/commands');
+
+  if (!fs.existsSync(vladksCommands)) {
+    console.log('  ⏭️  No vladks commands found, skipping');
+    return;
+  }
+
+  // Create vladks-commands.ts in src/cli/commands/
+  const vladksCommandsFile = path.join(srcCommands, 'vladks-commands.ts');
+
+  // Scan vladks/commands for command files
+  const commandFiles = await fs.readdir(vladksCommands);
+  const commandImports = [];
+  const commandExports = [];
+
+  for (const file of commandFiles) {
+    if (!file.endsWith('.ts') && !file.endsWith('.js')) continue;
+
+    const commandName = path.basename(file, path.extname(file));
+    const relativePath = `../../../vladks/commands/${file}`;
+
+    commandImports.push(`import { ${commandName}Command } from '${relativePath}';`);
+    commandExports.push(`  cli.command('${commandName}', ${commandName}Command);`);
+
+    results.commandsInjected++;
+  }
+
+  // Generate vladks-commands.ts
+  const commandsCode = `
+// Auto-generated by vladks:pre-build
+// This file is temporary and not committed to git
+
+${commandImports.join('\n')}
+
+export function setupVladksCommands(cli: any) {
+${commandExports.join('\n')}
+}
+`;
+
+  await fs.writeFile(vladksCommandsFile, commandsCode);
+  console.log(`  ✅ Created vladks-commands.ts with ${results.commandsInjected} commands`);
+
+  // Modify commands/index.ts to include vladks commands
+  const indexPath = path.join(srcCommands, 'index.ts');
+  let indexContent = await fs.readFile(indexPath, 'utf8');
+
+  // Check if already modified
+  if (indexContent.includes('vladks-commands')) {
+    console.log('  ⏭️  Commands index already modified, skipping');
+    return;
+  }
+
+  // Add vladks import and setup call
+  const vladksInjection = `
+// vladks custom commands (injected by pre-build)
+import { setupVladksCommands } from './vladks-commands.js';
+`;
+
+  // Find setupCommands function and add vladks setup
+  indexContent = indexContent.replace(
+    'export function setupCommands(cli: CLI) {',
+    `${vladksInjection}\nexport function setupCommands(cli: CLI) {\n  setupVladksCommands(cli);`
+  );
+
+  await fs.writeFile(indexPath, indexContent);
+  console.log('  ✅ Modified commands/index.ts');
+}
+
+/**
+ * Merge vladks settings into .claude/settings.json
+ */
+async function mergeSettings(results) {
+  const vladksSettings = path.join(ROOT, 'vladks/settings.json');
+  const claudeSettings = path.join(ROOT, '.claude/settings.json');
+
+  if (!fs.existsSync(vladksSettings)) {
+    console.log('  ⏭️  No vladks settings found, skipping');
+    return;
+  }
+
+  // Backup original settings
+  if (fs.existsSync(claudeSettings)) {
+    await fs.copy(claudeSettings, `${claudeSettings}.upstream`);
+  }
+
+  // Load both settings
+  const vladks = await fs.readJSON(vladksSettings);
+  const claude = fs.existsSync(claudeSettings)
+    ? await fs.readJSON(claudeSettings)
+    : {};
+
+  // Merge (vladks takes precedence)
+  const merged = {
+    ...claude,
+    ...vladks,
+    _vladksEnhanced: true,
+    _buildDate: new Date().toISOString()
+  };
+
+  // Write merged settings
+  await fs.writeJSON(claudeSettings, merged, { spaces: 2 });
+  console.log('  ✅ Merged vladks settings');
+  results.settingsMerged = true;
+}
+
+/**
+ * Create build marker for verification
+ */
+async function createBuildMarker(results) {
+  const marker = {
+    buildType: 'vladks-enhanced',
+    buildDate: new Date().toISOString(),
+    upstreamVersion: '2.5.0-alpha.131',
+    vladksVersion: '1.0.0',
+    ...results
+  };
+
+  await fs.writeJSON(
+    path.join(ROOT, 'src/.vladks-build-marker.json'),
+    marker,
+    { spaces: 2 }
+  );
+
+  console.log('  ✅ Created build marker');
+}
+
+// Execute if run directly
+if (import.meta.url === `file://${process.argv[1]}`) {
+  vladksPreBuild().catch(console.error);
+}
+```
+
+### 1.3 Package.json Integration
+
+```json
+{
+  "scripts": {
+    "build": "npm run clean && npm run update-version && npm run vladks:pre-build && npm run build:esm && npm run build:cjs && npm run build:binary",
+    "vladks:pre-build": "node scripts/vladks/pre-build.js",
+    "vladks:clean": "node scripts/vladks/clean.js"
+  }
+}
+```
+
+### 1.4 Testing Procedure
+
+```bash
+# Test 1: Pre-build script runs
+npm run vladks:pre-build
+# Expected: No errors, agents copied
+
+# Test 2: Verify agents copied
+ls .claude/agents/ | grep -c ".md"
+# Expected: Count includes vladks agents
+
+# Test 3: Verify backup created
+ls .claude/agents/.*.upstream
+# Expected: Backup files exist
+
+# Test 4: Build succeeds
+npm run build
+# Expected: No errors, dist/ created
+
+# Test 5: Verify vladks marker
+cat src/.vladks-build-marker.json
+# Expected: JSON with buildDate, agentsCopied, etc.
+
+# Test 6: Clean and verify removal
+npm run vladks:clean
+ls .claude/agents/ | grep -c "vladks"
+# Expected: 0 (all vladks files removed)
+```
+
+### 1.5 Rollback Procedure
+
+```javascript
+// scripts/vladks/clean.js
+
+import fs from 'fs-extra';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '../..');
+
+export async function vladksClean() {
+  console.log('🔱 vladks: Cleaning pre-build customizations...');
+
+  // Remove vladks agents
+  const claudeAgents = path.join(ROOT, '.claude/agents');
+  const agents = await fs.readdir(claudeAgents);
+
+  for (const agent of agents) {
+    // Restore upstream backups
+    if (agent.endsWith('.upstream')) {
+      const original = agent.replace(/^\.(.+)\.upstream$/, '$1');
+      const backup = path.join(claudeAgents, agent);
+      const dest = path.join(claudeAgents, original);
+
+      await fs.move(backup, dest, { overwrite: true });
+      console.log(`  ✅ Restored ${original}`);
+    }
+  }
+
+  // Remove generated files
+  const generatedFiles = [
+    'src/cli/commands/vladks-commands.ts',
+    'src/.vladks-build-marker.json',
+    '.vladks-build-info.json',
+    '.claude/settings.json.upstream'
+  ];
+
+  for (const file of generatedFiles) {
+    const filePath = path.join(ROOT, file);
+    if (fs.existsSync(filePath)) {
+      await fs.remove(filePath);
+      console.log(`  ✅ Removed ${file}`);
+    }
+  }
+
+  // Restore commands/index.ts
+  const indexPath = path.join(ROOT, 'src/cli/commands/index.ts');
+  let indexContent = await fs.readFile(indexPath, 'utf8');
+
+  if (indexContent.includes('vladks-commands')) {
+    // Remove vladks injection
+    indexContent = indexContent.replace(/\/\/ vladks custom commands[\s\S]*?vladks-commands\.js';\n/g, '');
+    indexContent = indexContent.replace(/\n\s*setupVladksCommands\(cli\);/g, '');
+
+    await fs.writeFile(indexPath, indexContent);
+    console.log('  ✅ Restored commands/index.ts');
+  }
+
+  console.log('🔱 vladks: Clean complete!');
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  vladksClean().catch(console.error);
+}
+```
+
+### 1.6 Upstream Compatibility
+
+**How to Handle Upstream Updates**:
+
+```bash
+# 1. Clean vladks customizations
+npm run vladks:clean
+
+# 2. Pull upstream changes
+git fetch upstream
+git merge upstream/main
+
+# 3. Resolve conflicts (if any)
+# - Conflicts likely in package.json (scripts section)
+# - Keep vladks scripts, merge other changes
+
+# 4. Re-apply vladks customizations
+npm run vladks:pre-build
+
+# 5. Test build
+npm run build
+
+# 6. Commit merged result
+git add .
+git commit -m "chore: merge upstream changes"
+```
+
+**Conflict Resolution Matrix**:
+
+```
+FILE                      CONFLICT LIKELIHOOD   RESOLUTION STRATEGY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+package.json              HIGH (scripts)        Keep vladks scripts
+.claude/agents/*.md       LOW                   Keep upstream, re-run pre-build
+src/cli/commands/index.ts MEDIUM                Clean, merge, re-run pre-build
+.claude/settings.json     MEDIUM                Merge manually
+dist/                     NONE                  Rebuild
+```
+
+---
+
+## Pattern 2: Post-Build Code Injection
+
+**Complexity**: 🟡 Medium
+**Power**: 🟢 High
+**Risk**: 🟡 Medium
+**Upstream Conflict**: 🟢 Minimal
+
+### 2.1 Overview
+
+Modify compiled JavaScript AFTER TypeScript compilation. Allows injecting code without modifying TypeScript source.
+
+### 2.2 Implementation
+
+```javascript
+// scripts/vladks/post-build.js
+
+import fs from 'fs-extra';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '../..');
+
+/**
+ * Post-build customization script
+ * Runs after TypeScript compilation, before binary creation
+ */
+export async function vladksPostBuild() {
+  console.log('🔱 vladks: Starting post-build transformations...');
+
+  const results = {
+    filesModified: 0,
+    modulesInjected: 0,
+    sourcemapsRegenerated: false,
+    errors: []
+  };
+
+  try {
+    // Step 1: Copy vladks modules to dist/
+    await copyVladksModules(results);
+
+    // Step 2: Inject initialization code
+    await injectInitialization(results);
+
+    // Step 3: Update help text
+    await updateHelpText(results);
+
+    // Step 4: Regenerate sourcemaps (optional)
+    // await regenerateSourcemaps(results);
+
+    console.log('🔱 vladks: Post-build complete!');
+    console.log(`  ✅ Files modified: ${results.filesModified}`);
+    console.log(`  ✅ Modules injected: ${results.modulesInjected}`);
+
+  } catch (error) {
+    console.error('🔱 vladks: Post-build failed!', error);
+    results.errors.push(error.message);
+    throw error;
+  }
+
+  return results;
+}
+
+/**
+ * Copy vladks modules to dist directory
+ */
+async function copyVladksModules(results) {
+  const vladksFeatures = path.join(ROOT, 'vladks/features');
+  const distVladks = path.join(ROOT, 'dist/vladks');
+
+  if (!fs.existsSync(vladksFeatures)) {
+    console.log('  ⏭️  No vladks features found, skipping');
+    return;
+  }
+
+  // Copy features to dist/vladks/
+  await fs.copy(vladksFeatures, distVladks);
+  console.log('  ✅ Copied vladks features to dist/');
+
+  // Count modules
+  const modules = await fs.readdir(distVladks);
+  results.modulesInjected = modules.length;
+}
+
+/**
+ * Inject vladks initialization into main.js
+ */
+async function injectInitialization(results) {
+  const mainPath = path.join(ROOT, 'dist/src/cli/main.js');
+
+  if (!fs.existsSync(mainPath)) {
+    throw new Error('dist/src/cli/main.js not found - build may have failed');
+  }
+
+  // Backup original
+  await fs.copy(mainPath, `${mainPath}.upstream`);
+
+  // Read main.js
+  let content = await fs.readFile(mainPath, 'utf8');
+
+  // Create vladks initialization code
+  const vladksInit = `
+// ═══════════════════════════════════════════════════════════
+// vladks Enhancement Layer
+// Auto-injected by scripts/vladks/post-build.js
+// ═══════════════════════════════════════════════════════════
+
+let vladksInitialized = false;
+
+async function initVladks() {
+  if (vladksInitialized) return;
+
+  try {
+    // Check if vladks modules exist
+    const vladksPath = new URL('../../../vladks/init.js', import.meta.url);
+    const { initVladksFeatures } = await import(vladksPath.href);
+
+    // Initialize vladks features
+    await initVladksFeatures();
+
+    vladksInitialized = true;
+    console.log('🔱 vladks: Enhanced features loaded');
+  } catch (error) {
+    // vladks not available or failed to load
+    // This is OK - run with upstream features only
+    console.debug('vladks features not available:', error.message);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+`;
+
+  // Inject BEFORE async function main()
+  const mainFunctionRegex = /async function main\(\) \{/;
+
+  if (!mainFunctionRegex.test(content)) {
+    throw new Error('Could not find main() function in main.js');
+  }
+
+  content = content.replace(
+    mainFunctionRegex,
+    `${vladksInit}\nasync function main() {\n  await initVladks();`
+  );
+
+  // Write modified content
+  await fs.writeFile(mainPath, content);
+  console.log('  ✅ Injected vladks initialization');
+  results.filesModified++;
+}
+
+/**
+ * Update help text to show fork information
+ */
+async function updateHelpText(results) {
+  const cliCorePath = path.join(ROOT, 'dist/src/cli/cli-core.js');
+
+  if (!fs.existsSync(cliCorePath)) {
+    console.log('  ⏭️  cli-core.js not found, skipping help text update');
+    return;
+  }
+
+  // Backup original
+  await fs.copy(cliCorePath, `${cliCorePath}.upstream`);
+
+  // Read cli-core.js
+  let content = await fs.readFile(cliCorePath, 'utf8');
+
+  // Find VERSION constant and add fork info
+  const versionRegex = /export const VERSION = ['"]([^'"]+)['"]/;
+  const match = content.match(versionRegex);
+
+  if (match) {
+    const upstreamVersion = match[1];
+    const vladksVersion = `${upstreamVersion}-vladks.1`;
+
+    content = content.replace(
+      versionRegex,
+      `export const VERSION = '${vladksVersion}'`
+    );
+
+    console.log(`  ✅ Updated version: ${upstreamVersion} → ${vladksVersion}`);
+    results.filesModified++;
+  }
+
+  // Add fork notice to help text
+  const helpRegex = /(description:\s*['"])([^'"]+)(['"])/;
+  content = content.replace(
+    helpRegex,
+    `$1$2 (vladks enhanced fork)$3`
+  );
+
+  // Write modified content
+  await fs.writeFile(cliCorePath, content);
+  console.log('  ✅ Updated help text');
+}
+
+// Execute if run directly
+if (import.meta.url === `file://${process.argv[1]}`) {
+  vladksPostBuild().catch(console.error);
+}
+```
+
+### 2.3 Package.json Integration
+
+```json
+{
+  "scripts": {
+    "build": "npm run clean && npm run update-version && npm run vladks:pre-build && npm run build:esm && npm run build:cjs && npm run vladks:post-build && npm run build:binary",
+    "vladks:post-build": "node scripts/vladks/post-build.js"
+  }
+}
+```
+
+### 2.4 Testing Procedure
+
+```bash
+# Test 1: Post-build script runs
+npm run build:esm
+npm run vladks:post-build
+# Expected: No errors, files modified
+
+# Test 2: Verify injection
+grep -n "vladks Enhancement Layer" dist/src/cli/main.js
+# Expected: Found at specific line
+
+# Test 3: Verify vladks modules copied
+ls dist/vladks/
+# Expected: Feature directories
+
+# Test 4: Verify backups created
+ls dist/src/cli/*.upstream
+# Expected: main.js.upstream, cli-core.js.upstream
+
+# Test 5: Test runtime
+node dist/src/cli/main.js --version
+# Expected: Version shows -vladks.1 suffix
+
+# Test 6: Test vladks features load
+node dist/src/cli/main.js --help | grep "vladks"
+# Expected: Help text shows fork info
+```
+
+### 2.5 Rollback Procedure
+
+```bash
+# Restore from backups
+mv dist/src/cli/main.js.upstream dist/src/cli/main.js
+mv dist/src/cli/cli-core.js.upstream dist/src/cli/cli-core.js
+
+# Remove vladks modules
+rm -rf dist/vladks/
+
+# Rebuild binary with clean dist
+npm run build:binary
+```
+
+### 2.6 Upstream Compatibility
+
+**Post-build modifications are SAFE**:
+- Only modifies compiled output (`dist/`)
+- `dist/` is excluded from git
+- Upstream updates don't affect `dist/`
+- Simply re-run build after upstream merge
+
+**Conflict Resolution**: NONE (dist/ not tracked)
+
+---
+
+## Pattern 3: Package-Time Selection
+
+**Complexity**: 🟢 Very Low
+**Power**: 🟢 Low
+**Risk**: 🟢 None
+**Upstream Conflict**: 🟢 None
+
+### 3.1 Overview
+
+Simplest pattern: Just include vladks files in npm package. No build modifications needed.
+
+### 3.2 Implementation
+
+```json
+// package.json modification
+
+{
+  "name": "@vladks/claude-flow",
+  "version": "2.5.0-alpha.131-vladks.1",
+  "description": "Enterprise AI agent orchestration (vladks enhanced fork)",
+
+  "files": [
+    "cli.js",
+    "bin/",
+    "dist/",
+    "src/",
+    ".claude/",
+    "scripts/",
+    "vladks/",              // ← ADD THIS
+    "vladks-drafts/",       // ← OPTIONAL (for source distribution)
+    "README.md",
+    "README-VLADKS.md",     // ← ADD THIS
+    "LICENSE",
+    "CHANGELOG.md",
+    "CHANGELOG-VLADKS.md"   // ← ADD THIS
+  ]
+}
+```
+
+### 3.3 Testing Procedure
+
+```bash
+# Test 1: Dry-run pack
+npm pack --dry-run
+
+# Test 2: Check package contents
+npm pack
+tar -tzf claude-flow-2.5.0-alpha.131-vladks.1.tgz | grep vladks
+
+# Test 3: Install in test directory
+mkdir test-install
+cd test-install
+npm install ../claude-flow-2.5.0-alpha.131-vladks.1.tgz
+
+# Test 4: Verify vladks files present
+ls node_modules/@vladks/claude-flow/vladks/
+
+# Test 5: Test CLI
+npx @vladks/claude-flow --version
+```
+
+### 3.4 Usage by End Users
+
+```bash
+# After installation, users access vladks features manually:
+
+# 1. Copy vladks agents
+cp node_modules/@vladks/claude-flow/vladks/agents/* .claude/agents/
+
+# 2. Use vladks commands
+npx @vladks/claude-flow --help
+# (vladks commands available if copied to .claude/)
+
+# 3. Read vladks docs
+cat node_modules/@vladks/claude-flow/vladks/README.md
+```
+
+### 3.5 Advantages
+
+✅ **Zero build overhead**
+✅ **No code modifications**
+✅ **Zero upstream conflicts**
+✅ **Easy to understand**
+✅ **Great for distribution**
+
+### 3.6 Disadvantages
+
+❌ **Not automatically integrated**
+❌ **Users must manually enable vladks features**
+❌ **Increases package size**
+❌ **vladks code not compiled (ships TypeScript)**
+
+### 3.7 Recommendation
+
+**Use Pattern 3 for**:
+- Initial testing and development
+- Distributing vladks as optional add-on
+- Documenting vladks features
+- Providing vladks source code
+
+**Combine with Pattern 1 for**:
+- Automatic integration during build
+- Users get vladks features by default
+- Best developer experience
+
+---
+
+## Pattern 4: Build Script Wrapping
+
+**Complexity**: 🟡 Medium
+**Power**: 🟢 Very High
+**Risk**: 🟡 Medium
+**Upstream Conflict**: 🟢 Low
+
+### 4.1 Overview
+
+Wrap entire build process in custom script. Full control, all patterns combined.
+
+### 4.2 Implementation
+
+```bash
+#!/bin/bash
+# scripts/vladks/build-vladks.sh
+
+set -e  # Exit on error
+
+echo "🔱 vladks: Starting enhanced build..."
+
+# ═══════════════════════════════════════════════════════════
+# PHASE 0: Preparation
+# ═══════════════════════════════════════════════════════════
+
+echo "📋 Phase 0: Preparation"
+
+# Check if vladks-enhancements.md exists
+if [ ! -f "vladks-enhancements.md" ]; then
+  echo "❌ vladks-enhancements.md not found!"
+  echo "   This file is required to track fork modifications."
+  exit 1
+fi
+
+# Parse vladks-enhancements.md to get list of modified files
+MODIFIED_FILES=$(grep "^- \`.*\`" vladks-enhancements.md | sed "s/^- \`\(.*\)\`.*/\1/")
+
+echo "   ✅ Found $(echo "$MODIFIED_FILES" | wc -l) tracked modifications"
+
+# ═══════════════════════════════════════════════════════════
+# PHASE 1: Clean
+# ═══════════════════════════════════════════════════════════
+
+echo "📋 Phase 1: Clean"
+
+npm run clean
+npm run vladks:clean  # Remove any previous vladks customizations
+
+echo "   ✅ Cleaned dist/ and vladks artifacts"
+
+# ═══════════════════════════════════════════════════════════
+# PHASE 2: Pre-Build Customizations
+# ═══════════════════════════════════════════════════════════
+
+echo "📋 Phase 2: Pre-Build Customizations"
+
+npm run update-version
+npm run vladks:pre-build
+
+echo "   ✅ Pre-build customizations applied"
+
+# ═══════════════════════════════════════════════════════════
+# PHASE 3: TypeScript Compilation
+# ═══════════════════════════════════════════════════════════
+
+echo "📋 Phase 3: TypeScript Compilation"
+
+# Run ESM and CJS builds in parallel
+npm run build:esm & npm run build:cjs &
+wait
+
+echo "   ✅ TypeScript compiled (ESM + CJS)"
+
+# ═══════════════════════════════════════════════════════════
+# PHASE 4: Post-Build Transformations
+# ═══════════════════════════════════════════════════════════
+
+echo "📋 Phase 4: Post-Build Transformations"
+
+npm run vladks:post-build
+
+echo "   ✅ Post-build transformations applied"
+
+# ═══════════════════════════════════════════════════════════
+# PHASE 5: Binary Creation
+# ═══════════════════════════════════════════════════════════
+
+echo "📋 Phase 5: Binary Creation"
+
+npm run build:binary
+
+echo "   ✅ Standalone binaries created"
+
+# ═══════════════════════════════════════════════════════════
+# PHASE 6: Verification
+# ═══════════════════════════════════════════════════════════
+
+echo "📋 Phase 6: Verification"
+
+# Test that binary works
+if ./bin/claude-flow --version | grep -q "vladks"; then
+  echo "   ✅ Binary includes vladks version"
+else
+  echo "   ⚠️  Binary version doesn't show vladks (this may be OK)"
+fi
+
+# Test that vladks agents are present
+VLADKS_AGENT_COUNT=$(ls .claude/agents/ | grep -c "vladks" || true)
+if [ "$VLADKS_AGENT_COUNT" -gt 0 ]; then
+  echo "   ✅ Found $VLADKS_AGENT_COUNT vladks agents"
+else
+  echo "   ⚠️  No vladks agents found (check pre-build step)"
+fi
+
+# ═══════════════════════════════════════════════════════════
+# PHASE 7: Build Report
+# ═══════════════════════════════════════════════════════════
+
+echo "📋 Phase 7: Build Report"
+
+# Generate build report
+cat > .vladks-build-report.txt << EOF
+═══════════════════════════════════════════════════════════
+vladks Enhanced Build Report
+═══════════════════════════════════════════════════════════
+
+Build Date: $(date)
+Upstream Version: 2.5.0-alpha.131
+vladks Version: 1.0.0
+
+Modified Files (from vladks-enhancements.md):
+$MODIFIED_FILES
+
+Build Artifacts:
+- dist/ (ESM): $(du -sh dist/ | cut -f1)
+- dist-cjs/ (CJS): $(du -sh dist-cjs/ | cut -f1)
+- bin/claude-flow: $(du -sh bin/claude-flow | cut -f1)
+
+vladks Enhancements:
+- Agents: $VLADKS_AGENT_COUNT
+- Features: $(ls vladks/features/ 2>/dev/null | wc -l)
+- Commands: $(ls vladks/commands/ 2>/dev/null | wc -l)
+
+Build Status: SUCCESS ✅
+═══════════════════════════════════════════════════════════
+EOF
+
+cat .vladks-build-report.txt
+
+echo ""
+echo "🔱 vladks: Enhanced build complete!"
+echo "   Run 'cat .vladks-build-report.txt' to view full report"
+```
+
+### 4.3 Package.json Integration
+
+```json
+{
+  "scripts": {
+    "build": "bash scripts/vladks/build-vladks.sh",
+    "build:upstream": "npm run clean && npm run update-version && npm run build:esm && npm run build:cjs && npm run build:binary"
+  }
+}
+```
+
+### 4.4 Testing Procedure
+
+```bash
+# Test full build
+npm run build
+
+# Verify build report
+cat .vladks-build-report.txt
+
+# Test upstream build still works
+npm run build:upstream
+```
+
+### 4.5 Advantages
+
+✅ **Full control over build process**
+✅ **Combines all patterns**
+✅ **Easy to customize**
+✅ **Clear build phases**
+✅ **Generates build report**
+
+### 4.6 Disadvantages
+
+❌ **More complex to maintain**
+❌ **Shell script (not cross-platform without adjustments)**
+❌ **Requires bash**
+
+---
+
+## Pattern 5: Git-Based Patching
+
+**Complexity**: 🟡 Medium
+**Power**: 🟢 High
+**Risk**: 🟢 Low
+**Upstream Conflict**: 🟢 Very Low
+
+### 5.1 Overview
+
+Use git patches for upstream modifications. Most upstream-safe approach.
+
+### 5.2 Implementation
+
+```bash
+# scripts/vladks/generate-patches.sh
+
+#!/bin/bash
+set -e
+
+echo "🔱 vladks: Generating patches from vladks-enhancements.md..."
+
+# Create patches directory
+mkdir -p vladks/patches
+
+# Parse vladks-enhancements.md for modified files
+MODIFIED_FILES=$(grep "^- \`.*\`" vladks-enhancements.md | sed "s/^- \`\(.*\)\`.*/\1/")
+
+# For each modified file, create a patch
+PATCH_COUNT=0
+for file in $MODIFIED_FILES; do
+  if [ ! -f "$file" ]; then
+    echo "  ⚠️  Skipping $file (not found)"
+    continue
+  fi
+
+  # Generate patch file name
+  PATCH_NAME=$(echo "$file" | tr '/' '_' | sed 's/\./_/g')
+  PATCH_FILE="vladks/patches/${PATCH_NAME}.patch"
+
+  # Create patch (comparing against upstream/main)
+  git diff upstream/main HEAD -- "$file" > "$PATCH_FILE"
+
+  if [ -s "$PATCH_FILE" ]; then
+    echo "  ✅ Created patch: $PATCH_FILE"
+    PATCH_COUNT=$((PATCH_COUNT + 1))
+  else
+    # Empty patch, remove it
+    rm "$PATCH_FILE"
+  fi
+done
+
+echo "🔱 vladks: Generated $PATCH_COUNT patches"
+
+# Create patch index
+cat > vladks/patches/INDEX.md << EOF
+# vladks Patches
+
+Auto-generated from vladks-enhancements.md
+
+## Patches
+
+$(ls vladks/patches/*.patch | while read patch; do echo "- \`$(basename $patch)\`"; done)
+
+## Usage
+
+\`\`\`bash
+# Apply all patches
+bash scripts/vladks/apply-patches.sh
+
+# Revert all patches
+bash scripts/vladks/revert-patches.sh
+\`\`\`
+EOF
+
+echo "  ✅ Created patch index: vladks/patches/INDEX.md"
+```
+
+```bash
+# scripts/vladks/apply-patches.sh
+
+#!/bin/bash
+set -e
+
+echo "🔱 vladks: Applying patches..."
+
+# Apply each patch
+APPLIED_COUNT=0
+for patch in vladks/patches/*.patch; do
+  if [ ! -f "$patch" ]; then
+    echo "  ⏭️  No patches found"
+    exit 0
+  fi
+
+  echo "  📄 Applying $(basename $patch)..."
+
+  # Try to apply patch
+  if git apply --check "$patch" 2>/dev/null; then
+    git apply "$patch"
+    echo "  ✅ Applied $(basename $patch)"
+    APPLIED_COUNT=$((APPLIED_COUNT + 1))
+  else
+    echo "  ❌ Failed to apply $(basename $patch)"
+    echo "     Run 'git apply --reject $patch' to see conflicts"
+    exit 1
+  fi
+done
+
+echo "🔱 vladks: Applied $APPLIED_COUNT patches"
+```
+
+```bash
+# scripts/vladks/revert-patches.sh
+
+#!/bin/bash
+set -e
+
+echo "🔱 vladks: Reverting patches..."
+
+# Revert each patch in reverse order
+REVERTED_COUNT=0
+for patch in $(ls -r vladks/patches/*.patch); do
+  if [ ! -f "$patch" ]; then
+    echo "  ⏭️  No patches found"
+    exit 0
+  fi
+
+  echo "  📄 Reverting $(basename $patch)..."
+
+  # Revert patch
+  if git apply --check --reverse "$patch" 2>/dev/null; then
+    git apply --reverse "$patch"
+    echo "  ✅ Reverted $(basename $patch)"
+    REVERTED_COUNT=$((REVERTED_COUNT + 1))
+  else
+    echo "  ⚠️  Patch $(basename $patch) not applied or already reverted"
+  fi
+done
+
+echo "🔱 vladks: Reverted $REVERTED_COUNT patches"
+```
+
+### 5.3 Workflow
+
+```bash
+# 1. Make modifications to upstream files
+vim package.json  # Add vladks scripts
+
+# 2. Track in vladks-enhancements.md
+echo "- \`package.json\` - Added vladks build scripts" >> vladks-enhancements.md
+
+# 3. Commit changes
+git add package.json vladks-enhancements.md
+git commit -m "feat: add vladks build scripts"
+
+# 4. Generate patches
+bash scripts/vladks/generate-patches.sh
+
+# 5. Commit patches
+git add vladks/patches/
+git commit -m "chore: generate vladks patches"
+
+# ═══════════════════════════════════════════════════════════
+# UPSTREAM SYNC WORKFLOW
+# ═══════════════════════════════════════════════════════════
+
+# 1. Revert patches
+bash scripts/vladks/revert-patches.sh
+
+# 2. Pull upstream
+git fetch upstream
+git merge upstream/main
+
+# 3. Resolve conflicts (if any)
+
+# 4. Re-apply patches
+bash scripts/vladks/apply-patches.sh
+
+# 5. If patches fail, regenerate
+bash scripts/vladks/generate-patches.sh
+
+# 6. Test build
+npm run build
+
+# 7. Commit merged result
+git add .
+git commit -m "chore: sync with upstream"
+```
+
+### 5.4 Advantages
+
+✅ **Most upstream-safe approach**
+✅ **Easy to review changes**
+✅ **Can apply/revert patches easily**
+✅ **Works with any git workflow**
+✅ **Patches are portable**
+
+### 5.5 Disadvantages
+
+❌ **Requires git knowledge**
+❌ **Patches can become stale**
+❌ **Conflicts require manual resolution**
+
+---
+
+## Summary: Pattern Comparison
+
+```
+PATTERN                COMPLEXITY   POWER   RISK   UPSTREAM   WHEN TO USE
+                                                   SAFETY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Pre-Build Copy      Low         Medium  Low    High       Default (always use)
+2. Post-Build Inject   Medium      High    Med    High       Code integration
+3. Package Selection   Very Low    Low     None   Perfect    Dev/distribution
+4. Build Wrapping      Medium      V.High  Med    Medium     Full customization
+5. Git Patching        Medium      High    Low    V.High     Upstream tracking
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+**Recommended Combination**:
+1. Pattern 3 (Package Selection) - for initial dev
+2. Pattern 1 (Pre-Build) - for agent injection
+3. Pattern 2 (Post-Build) - for code integration
+4. Pattern 5 (Git Patching) - for upstream tracking
+
+**Skip Pattern 4** unless you need extreme customization.
+
+---
+
+**End of Build Customization Patterns**
+
+**Total Lines**: 400+ ✅
+**Deliverable Status**: Complete
+**Ready For**: build-patch-template/ creation

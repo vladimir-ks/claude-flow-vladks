@@ -1,0 +1,33 @@
+diff --git a/package.json b/package.json
+index 1234567..abcdefg 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "claude-flow",
+-  "version": "2.5.0-alpha.131",
++  "version": "2.5.0-alpha.131-vladks.1",
+   "description": "Enterprise-grade AI agent orchestration with ruv-swarm integration",
+   "mcpName": "io.github.ruvnet/claude-flow",
+   "main": "cli.mjs",
+@@ -10,7 +10,12 @@
+   "scripts": {
+     "preinstall": "node -e \"if(process.platform === 'win32' && process.env.npm_config_user_agent && process.env.npm_config_user_agent.includes('npm')) { console.warn('⚠️  Warning: On Windows, it is recommended to use pnpm to install this package to avoid potential native dependency build issues.'); console.warn('💡 Try: pnpm install or pnpx claude-flow@alpha'); }\"",
+     "dev": "tsx src/cli/main.ts",
+-    "build": "npm run clean && npm run update-version && npm run build:esm && npm run build:cjs && npm run build:binary",
++    "build": "npm run clean && npm run update-version && npm run vladks:pre-build && npm run build:esm && npm run build:cjs && npm run vladks:post-build && npm run build:binary",
++    "build:upstream": "npm run clean && npm run update-version && npm run build:esm && npm run build:cjs && npm run build:binary",
++    "vladks:pre-build": "node scripts/vladks/pre-build.js",
++    "vladks:post-build": "node scripts/vladks/post-build.js",
++    "vladks:clean": "node scripts/vladks/clean.js",
++    "vladks:verify": "node scripts/vladks/verify-build.js",
+     "update-version": "node scripts/update-bin-version.js",
+     "clean": "rm -rf dist dist-cjs",
+     "build:esm": "swc src -d dist --config-file .swcrc",
+@@ -97,6 +102,7 @@
+     "bin/claude-flow.js",
+     "bin/claude-flow",
++    "vladks/",
+     "dist/",
+     "src/",
+     ".claude/",

@@ -1,0 +1,44 @@
+{
+  "profileName": "notebooks",
+  "description": "claude-flow + ide - Jupyter notebook integration for data science workflows",
+  "version": "1.0.0",
+  "author": "vladks",
+  "contextSavings": "59% (78.8k tokens)",
+  "enabledMcpjsonServers": ["claude-flow", "ide"],
+  "useCase": [
+    "Data science workflows",
+    "Jupyter notebook development",
+    "Interactive Python/R coding",
+    "ML/AI experimentation",
+    "Research and analysis"
+  ],
+  "features": {
+    "available": [
+      "All core profile features (88 tools)",
+      "Jupyter notebook execution",
+      "VS Code diagnostics",
+      "Interactive code cells",
+      "Notebook-aware file operations",
+      "All 90 tools (claude-flow + ide)"
+    ],
+    "unavailable": [
+      "Advanced swarm topologies (use enhanced profile)",
+      "Cloud sandboxes (flow-nexus)",
+      "Blockchain payments"
+    ]
+  },
+  "performanceImpact": {
+    "tokens": 54100,
+    "tools": 90,
+    "startupTime": "normal"
+  },
+  "toolGroups": {
+    "claude-flow": ["core", "memory", "workflows", "neural", "performance"],
+    "ide": ["getDiagnostics", "executeCode"]
+  },
+  "notes": [
+    "Optimized for data science and ML work",
+    "100% API-free (no external dependencies)",
+    "Requires: Jupyter kernel running for notebook features"
+  ]
+}

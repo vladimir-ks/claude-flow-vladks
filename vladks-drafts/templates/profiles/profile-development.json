@@ -1,0 +1,67 @@
+{
+  "$schema": "https://claude-flow.dev/schemas/agent-profile.json",
+  "version": "1.0.0",
+  "name": "development",
+  "description": "Standard development workflow with essential agents",
+  "extends": null,
+
+  "agents": {
+    "include": [
+      "coder",
+      "reviewer",
+      "tester",
+      "planner",
+      "researcher",
+      "backend-dev",
+      "api-docs",
+      "code-analyzer"
+    ],
+
+    "exclude": [
+      "*-coordinator",
+      "*-manager",
+      "byzantine-*",
+      "raft-*",
+      "gossip-*",
+      "quorum-*",
+      "mesh-*",
+      "hierarchical-*",
+      "adaptive-*",
+      "crdt-*",
+      "consensus-*",
+      "collective-intelligence-coordinator",
+      "swarm-memory-manager"
+    ]
+  },
+
+  "mcpServers": {
+    "claude-flow": {
+      "enabled": true,
+      "tools": "all"
+    },
+    "ruv-swarm": {
+      "enabled": false
+    },
+    "flow-nexus": {
+      "enabled": false
+    },
+    "agentic-payments": {
+      "enabled": false
+    }
+  },
+
+  "context": {
+    "maxAgents": 6,
+    "topology": "mesh",
+    "complexity": "medium"
+  },
+
+  "metadata": {
+    "author": "vladks",
+    "created": "2025-10-09",
+    "lastModified": "2025-10-09",
+    "tags": ["development", "standard", "workflow"],
+    "useCase": "Active development projects with standard workflows",
+    "contextSavings": "~40% (from 200k to 120k tokens)"
+  }
+}

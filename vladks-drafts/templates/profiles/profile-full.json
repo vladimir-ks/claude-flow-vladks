@@ -1,0 +1,58 @@
+{
+  "$schema": "https://claude-flow.dev/schemas/agent-profile.json",
+  "version": "1.0.0",
+  "name": "full",
+  "description": "All features and agents enabled - complete context",
+  "extends": null,
+
+  "agents": {
+    "include": ["*"],
+    "exclude": []
+  },
+
+  "mcpServers": {
+    "claude-flow": {
+      "enabled": true,
+      "tools": "all"
+    },
+    "ruv-swarm": {
+      "enabled": true,
+      "tools": "all"
+    },
+    "flow-nexus": {
+      "enabled": true,
+      "tools": "all",
+      "comment": "Requires registration and authentication"
+    },
+    "agentic-payments": {
+      "enabled": true,
+      "tools": "all",
+      "comment": "Requires payment configuration"
+    },
+    "roo-mcp": {
+      "enabled": true,
+      "tools": "all"
+    }
+  },
+
+  "context": {
+    "maxAgents": 20,
+    "topology": "adaptive",
+    "complexity": "high"
+  },
+
+  "metadata": {
+    "author": "vladks",
+    "created": "2025-10-09",
+    "lastModified": "2025-10-09",
+    "tags": ["full", "complete", "all-features", "baseline"],
+    "useCase": "Complex projects, research, exploration, maximum capabilities",
+    "contextSize": "~200k tokens (baseline)",
+    "contextSavings": "0% (baseline)",
+    "requirements": [
+      "All MCP servers configured",
+      "API keys for external services (if using flow-nexus)",
+      "Authentication configured"
+    ]
+  }
+}

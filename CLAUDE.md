@@ -1,11 +1,55 @@
 # Claude Code Configuration - SPARC Development Environment
 
+## 🔱 FORK INFORMATION
+
+**This is a FORK of claude-flow**:
+- **Upstream**: [ruvnet/claude-flow](https://github.com/ruvnet/claude-flow) (READ-ONLY)
+- **Fork**: [vladimir-ks/claude-flow-vladks](https://github.com/vladimir-ks/claude-flow-vladks)
+- **Maintainer**: vladks
+
+### 🚫 Upstream Code is READ-ONLY
+**NEVER modify these directories**:
+- `src/` - Upstream source code
+- `.claude/agents/` - Upstream agent definitions
+- `docs/` - Upstream documentation
+- `package.json` - Upstream configuration (except vladks-specific scripts)
+
+### ✅ Fork Enhancement Directories
+**All custom work goes here**:
+- `vladks/` - Production-ready enhancements (SYNCED to GitHub)
+  - @vladks/README.md
+  - Custom agents, features, documentation
+- `vladks-drafts/` - Work in progress (LOCAL ONLY, git tracked but not pushed)
+  - @vladks-drafts/README.md
+  - Questions, research, experiments, ideas
+- `workspace/` - Scratch space (local only, not tracked)
+
+### 📋 Workflow Rules
+1. **Research & Experiment**: Work in `vladks-drafts/`
+2. **Test & Verify**: Ensure it works with upstream
+3. **Finalize & Document**: Move to `vladks/`
+4. **Commit & Push**: Only `vladks/` syncs to GitHub
+
+See `vladks/CLAUDE.md` and `vladks-drafts/CLAUDE.md` for detailed instructions.
+
+### 📋 Fork Modifications Tracking
+**All fork modifications are tracked in**: `vladks-enhancements.md`
+- Modified upstream files
+- Overridden agents
+- Build-time patches
+- Runtime overrides
+- Profile configurations
+
+**Automation agents** (upstream-sync, build-and-package) read this file for intelligent merging and building.
+
+---
+
 ## 🚨 CRITICAL: CONCURRENT EXECUTION & FILE MANAGEMENT
 
 **ABSOLUTE RULES**:
 1. ALL operations MUST be concurrent/parallel in a single message
 2. **NEVER save working files, text/mds and tests to the root folder**
-3. ALWAYS organize files in appropriate subdirectories
+3. ALWAYS organize files in appropriate subdirectories (prefer `vladks/` or `vladks-drafts/`)
 4. **USE CLAUDE CODE'S TASK TOOL** for spawning agents concurrently, not just MCP
 
 ### ⚡ GOLDEN RULE: "1 MESSAGE = ALL RELATED OPERATIONS"
@@ -38,12 +82,19 @@
 ### 📁 File Organization Rules
 
 **NEVER save to root folder. Use these directories:**
-- `/src` - Source code files
-- `/tests` - Test files
-- `/docs` - Documentation and markdown files
-- `/config` - Configuration files
-- `/scripts` - Utility scripts
-- `/examples` - Example code
+
+**For Fork Enhancements (vladks-specific work)**:
+- `vladks/` - Production-ready custom agents, features, docs (synced to GitHub)
+- `vladks-drafts/` - Research, experiments, drafts (local git only)
+- `workspace/` - Temporary scratch space (not tracked)
+
+**For Upstream-Compatible Contributions**:
+- `/src` - Source code files (upstream, read-only)
+- `/tests` - Test files (upstream, read-only)
+- `/docs` - Documentation (upstream, read-only)
+- `/config` - Configuration files (upstream, read-only)
+- `/scripts` - Utility scripts (upstream, read-only)
+- `/examples` - Example code (upstream, read-only)
 
 ## Project Overview
 
@@ -283,13 +334,6 @@ Message 4: Write "file.js"
 // This breaks parallel coordination!
 ```
 
-## Performance Benefits
-
-- **84.8% SWE-Bench solve rate**
-- **32.3% token reduction**
-- **2.8-4.4x speed improvement**
-- **27+ neural models**
-
 ## Hooks Integration
 
 ### Pre-Operation
@@ -312,17 +356,6 @@ Message 4: Write "file.js"
 - Track metrics
 - Restore context
 - Export workflows
-
-## Advanced Features (v2.0.0)
-
-- 🚀 Automatic Topology Selection
-- ⚡ Parallel Execution (2.8-4.4x speed)
-- 🧠 Neural Training
-- 📊 Bottleneck Analysis
-- 🤖 Smart Auto-Spawning
-- 🛡️ Self-Healing Workflows
-- 💾 Cross-Session Memory
-- 🔗 GitHub Integration
 
 ## Integration Tips
 

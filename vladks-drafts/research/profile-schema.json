@@ -1,0 +1,532 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Claude Flow Profile Schema",
+  "description": "Schema for claude-flow configuration profiles",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Unique profile identifier (lowercase alphanumeric with hyphens)",
+      "pattern": "^[a-z0-9-]+$",
+      "examples": ["minimal", "development", "api-free", "full"]
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable profile description",
+      "examples": [
+        "Minimal configuration for lightweight development",
+        "Development profile with debugging enabled",
+        "API-free configuration for maximum cost savings"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "description": "Profile schema version",
+      "default": "1.0.0",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "extends": {
+      "type": "string",
+      "description": "Name of base profile to extend (profile inheritance)",
+      "pattern": "^[a-z0-9-]+$",
+      "examples": ["minimal", "development"]
+    },
+    "tags": {
+      "type": "array",
+      "description": "Tags for profile categorization and discovery",
+      "items": {
+        "type": "string"
+      },
+      "examples": [
+        ["minimal", "lightweight", "api-free"],
+        ["development", "debugging", "local"],
+        ["production", "optimized", "high-performance"]
+      ]
+    },
+    "context": {
+      "type": "object",
+      "description": "Context optimization metadata",
+      "properties": {
+        "targetSavings": {
+          "type": "string",
+          "description": "Expected context token savings (percentage)",
+          "pattern": "^[0-9]+%$",
+          "examples": ["60%", "75%", "89%"]
+        },
+        "priorityLevel": {
+          "type": "string",
+          "description": "Feature priority level",
+          "enum": ["minimal", "low", "medium", "high", "full"],
+          "default": "medium"
+        },
+        "estimatedTokens": {
+          "type": "number",
+          "description": "Estimated context tokens after profile application",
+          "minimum": 0,
+          "examples": [32000, 50000, 100000]
+        }
+      }
+    },
+    "mcpServers": {
+      "type": "object",
+      "description": "MCP server enable/disable configuration",
+      "properties": {
+        "claude-flow": {
+          "type": "boolean",
+          "description": "Enable claude-flow MCP server (46 tools)",
+          "default": true
+        },
+        "ruv-swarm": {
+          "type": "boolean",
+          "description": "Enable ruv-swarm MCP server (46 tools)",
+          "default": false
+        },
+        "flow-nexus": {
+          "type": "boolean",
+          "description": "Enable flow-nexus MCP server (106 tools, requires API)",
+          "default": false
+        },
+        "agentic-payments": {
+          "type": "boolean",
+          "description": "Enable agentic-payments MCP server (9 tools)",
+          "default": false
+        },
+        "roo-mcp": {
+          "type": "boolean",
+          "description": "Enable roo-mcp server (9 tools: caching, browser, search)",
+          "default": false
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "description": "Agent filtering configuration (future feature)",
+      "properties": {
+        "enabled": {
+          "type": "array",
+          "description": "Whitelist of enabled agent names",
+          "items": {
+            "type": "string"
+          },
+          "examples": [
+            ["coder", "tester", "reviewer"],
+            ["system-architect", "backend-dev", "tester"]
+          ]
+        },
+        "disabled": {
+          "type": "array",
+          "description": "Blacklist of disabled agent names",
+          "items": {
+            "type": "string"
+          },
+          "examples": [
+            ["ml-developer", "mobile-dev"]
+          ]
+        },
+        "categories": {
+          "type": "array",
+          "description": "Enabled agent categories",
+          "items": {
+            "type": "string"
+          },
+          "examples": [
+            ["core-development", "testing"],
+            ["github", "sparc-methodology"]
+          ]
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Configuration overrides (follows claude-flow Config schema)",
+      "properties": {
+        "orchestrator": {
+          "type": "object",
+          "description": "Orchestrator configuration",
+          "properties": {
+            "maxConcurrentAgents": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Maximum concurrent agents"
+            },
+            "taskQueueSize": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000,
+              "description": "Task queue size"
+            },
+            "healthCheckInterval": {
+              "type": "number",
+              "minimum": 1000,
+              "maximum": 300000,
+              "description": "Health check interval (ms)"
+            },
+            "shutdownTimeout": {
+              "type": "number",
+              "minimum": 1000,
+              "maximum": 300000,
+              "description": "Shutdown timeout (ms)"
+            }
+          }
+        },
+        "terminal": {
+          "type": "object",
+          "description": "Terminal configuration",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["auto", "vscode", "native"],
+              "description": "Terminal type"
+            },
+            "poolSize": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Terminal pool size"
+            },
+            "recycleAfter": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000,
+              "description": "Recycle after N uses"
+            },
+            "healthCheckInterval": {
+              "type": "number",
+              "minimum": 1000,
+              "maximum": 3600000,
+              "description": "Health check interval (ms)"
+            },
+            "commandTimeout": {
+              "type": "number",
+              "minimum": 1000,
+              "maximum": 3600000,
+              "description": "Command timeout (ms)"
+            }
+          }
+        },
+        "memory": {
+          "type": "object",
+          "description": "Memory configuration",
+          "properties": {
+            "backend": {
+              "type": "string",
+              "enum": ["sqlite", "markdown", "hybrid"],
+              "description": "Memory backend type"
+            },
+            "cacheSizeMB": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000,
+              "description": "Cache size in MB"
+            },
+            "syncInterval": {
+              "type": "number",
+              "minimum": 1000,
+              "maximum": 300000,
+              "description": "Sync interval (ms)"
+            },
+            "conflictResolution": {
+              "type": "string",
+              "enum": ["crdt", "timestamp", "manual"],
+              "description": "Conflict resolution strategy"
+            },
+            "retentionDays": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3650,
+              "description": "Memory retention (days)"
+            }
+          }
+        },
+        "coordination": {
+          "type": "object",
+          "description": "Coordination configuration",
+          "properties": {
+            "maxRetries": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Max retry attempts"
+            },
+            "retryDelay": {
+              "type": "number",
+              "minimum": 100,
+              "maximum": 60000,
+              "description": "Retry delay (ms)"
+            },
+            "deadlockDetection": {
+              "type": "boolean",
+              "description": "Enable deadlock detection"
+            },
+            "resourceTimeout": {
+              "type": "number",
+              "minimum": 1000,
+              "maximum": 3600000,
+              "description": "Resource timeout (ms)"
+            },
+            "messageTimeout": {
+              "type": "number",
+              "minimum": 1000,
+              "maximum": 300000,
+              "description": "Message timeout (ms)"
+            }
+          }
+        },
+        "mcp": {
+          "type": "object",
+          "description": "MCP protocol configuration",
+          "properties": {
+            "transport": {
+              "type": "string",
+              "enum": ["stdio", "http", "websocket"],
+              "description": "Transport protocol"
+            },
+            "port": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 65535,
+              "description": "Port (for http/websocket)"
+            },
+            "tlsEnabled": {
+              "type": "boolean",
+              "description": "Enable TLS"
+            }
+          }
+        },
+        "logging": {
+          "type": "object",
+          "description": "Logging configuration",
+          "properties": {
+            "level": {
+              "type": "string",
+              "enum": ["debug", "info", "warn", "error"],
+              "description": "Log level"
+            },
+            "format": {
+              "type": "string",
+              "enum": ["json", "text"],
+              "description": "Log format"
+            },
+            "destination": {
+              "type": "string",
+              "enum": ["console", "file"],
+              "description": "Log destination"
+            }
+          }
+        },
+        "ruvSwarm": {
+          "type": "object",
+          "description": "ruv-swarm configuration",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable ruv-swarm"
+            },
+            "defaultTopology": {
+              "type": "string",
+              "enum": ["mesh", "hierarchical", "ring", "star"],
+              "description": "Default swarm topology"
+            },
+            "maxAgents": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Max swarm agents"
+            },
+            "defaultStrategy": {
+              "type": "string",
+              "enum": ["balanced", "specialized", "adaptive"],
+              "description": "Distribution strategy"
+            },
+            "autoInit": {
+              "type": "boolean",
+              "description": "Auto-initialize swarm"
+            },
+            "enableHooks": {
+              "type": "boolean",
+              "description": "Enable hooks"
+            },
+            "enablePersistence": {
+              "type": "boolean",
+              "description": "Enable persistence"
+            },
+            "enableNeuralTraining": {
+              "type": "boolean",
+              "description": "Enable neural training"
+            },
+            "configPath": {
+              "type": "string",
+              "description": "Config file path"
+            }
+          }
+        },
+        "claude": {
+          "type": "object",
+          "description": "Claude API configuration",
+          "properties": {
+            "apiKey": {
+              "type": "string",
+              "description": "Anthropic API key"
+            },
+            "model": {
+              "type": "string",
+              "enum": [
+                "claude-3-opus-20240229",
+                "claude-3-sonnet-20240229",
+                "claude-3-haiku-20240307",
+                "claude-2.1",
+                "claude-2.0",
+                "claude-instant-1.2"
+              ],
+              "description": "Claude model"
+            },
+            "temperature": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Sampling temperature"
+            },
+            "maxTokens": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100000,
+              "description": "Max response tokens"
+            },
+            "topP": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Nucleus sampling"
+            },
+            "topK": {
+              "type": "number",
+              "description": "Top-k sampling"
+            },
+            "systemPrompt": {
+              "type": "string",
+              "description": "System prompt"
+            },
+            "timeout": {
+              "type": "number",
+              "description": "Request timeout (ms)"
+            },
+            "retryAttempts": {
+              "type": "number",
+              "description": "Retry attempts"
+            },
+            "retryDelay": {
+              "type": "number",
+              "description": "Retry delay (ms)"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["name", "description"],
+  "examples": [
+    {
+      "name": "minimal",
+      "description": "Minimal configuration for lightweight development",
+      "version": "1.0.0",
+      "tags": ["minimal", "lightweight", "api-free"],
+      "context": {
+        "targetSavings": "60%",
+        "priorityLevel": "minimal",
+        "estimatedTokens": 32000
+      },
+      "mcpServers": {
+        "claude-flow": true,
+        "ruv-swarm": false,
+        "flow-nexus": false,
+        "agentic-payments": false,
+        "roo-mcp": false
+      },
+      "agents": {
+        "enabled": ["coder", "tester", "reviewer"]
+      },
+      "settings": {
+        "orchestrator": {
+          "maxConcurrentAgents": 5
+        },
+        "terminal": {
+          "poolSize": 3
+        },
+        "memory": {
+          "cacheSizeMB": 50
+        },
+        "logging": {
+          "level": "info"
+        },
+        "ruvSwarm": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "name": "development",
+      "description": "Development profile with debugging",
+      "version": "1.0.0",
+      "extends": "minimal",
+      "tags": ["development", "debugging", "local"],
+      "context": {
+        "targetSavings": "40%",
+        "priorityLevel": "medium",
+        "estimatedTokens": 60000
+      },
+      "mcpServers": {
+        "claude-flow": true,
+        "ruv-swarm": true,
+        "flow-nexus": false
+      },
+      "settings": {
+        "orchestrator": {
+          "maxConcurrentAgents": 8
+        },
+        "logging": {
+          "level": "debug",
+          "format": "text"
+        },
+        "ruvSwarm": {
+          "enabled": true,
+          "maxAgents": 5
+        }
+      }
+    },
+    {
+      "name": "full",
+      "description": "Full configuration with all features",
+      "version": "1.0.0",
+      "tags": ["full", "all-features", "production"],
+      "context": {
+        "targetSavings": "0%",
+        "priorityLevel": "full",
+        "estimatedTokens": 100000
+      },
+      "mcpServers": {
+        "claude-flow": true,
+        "ruv-swarm": true,
+        "flow-nexus": true,
+        "agentic-payments": true,
+        "roo-mcp": true
+      },
+      "settings": {
+        "orchestrator": {
+          "maxConcurrentAgents": 20
+        },
+        "terminal": {
+          "poolSize": 10
+        },
+        "memory": {
+          "cacheSizeMB": 500
+        },
+        "ruvSwarm": {
+          "enabled": true,
+          "maxAgents": 12
+        }
+      }
+    }
+  ]
+}

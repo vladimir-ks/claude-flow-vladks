@@ -1,0 +1,79 @@
+{
+  "$schema": "https://claude-flow.dev/schemas/agent-profile.json",
+  "version": "1.0.0",
+  "name": "api-free",
+  "description": "Zero API dependencies - fully offline capable",
+  "extends": "minimal",
+
+  "agents": {
+    "include": [
+      "coder",
+      "reviewer",
+      "tester",
+      "planner",
+      "researcher"
+    ],
+
+    "exclude": [
+      "*-coordinator",
+      "*-manager",
+      "github-*",
+      "pr-manager",
+      "issue-tracker",
+      "release-manager"
+    ]
+  },
+
+  "mcpServers": {
+    "claude-flow": {
+      "enabled": true,
+      "tools": [
+        "swarm_init",
+        "agent_spawn",
+        "task_orchestrate",
+        "agent_list",
+        "agent_metrics",
+        "swarm_status",
+        "memory_usage",
+        "neural_status",
+        "neural_train"
+      ]
+    },
+    "ruv-swarm": {
+      "enabled": false
+    },
+    "flow-nexus": {
+      "enabled": false,
+      "comment": "Requires cloud API - disabled"
+    },
+    "agentic-payments": {
+      "enabled": false,
+      "comment": "Requires payment API - disabled"
+    },
+    "roo-mcp": {
+      "enabled": false,
+      "comment": "Requires browser/search APIs - disabled"
+    }
+  },
+
+  "context": {
+    "maxAgents": 3,
+    "topology": "sequential",
+    "complexity": "low",
+    "offline": true
+  },
+
+  "metadata": {
+    "author": "vladks",
+    "created": "2025-10-09",
+    "lastModified": "2025-10-09",
+    "tags": ["api-free", "offline", "local", "minimal"],
+    "useCase": "Local-only development, offline work, zero external dependencies",
+    "contextSavings": "~89% (from 200k to 22k tokens)",
+    "requirements": [
+      "No internet required",
+      "No API keys needed",
+      "Full local operation"
+    ]
+  }
+}

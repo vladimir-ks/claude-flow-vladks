@@ -4,9 +4,22 @@
 Create an agent that automates building claude-flow from source, applying vladks customizations, and creating an installable package - optimized for API-free usage.
 
 ## 📊 Status
-🟡 **In Progress** - Investigation started
+🟢 **Extended Research Plan Created** - Ready to execute Phase 1
 
-## 🔍 Investigation Questions
+**See**: `EXTENDED-RESEARCH-PLAN.md` for comprehensive research strategy
+
+## 🎯 Evolution
+
+**Original Goal**: Build automation agent for creating installable packages
+
+**Extended Goal**: Complete **Extension Development System** covering:
+- Zero-modification extension patterns (agents, commands, hooks, MCP, settings)
+- Comprehensive documentation of all extension points
+- Robust upstream sync strategies
+- Profile-based context optimization
+- Production-ready templates and decision matrices
+
+## 🔍 Investigation Questions (Expanded from 4 to 7 Areas)
 
 ### Primary Questions
 1. **How does the current build process work?**
@@ -33,73 +46,123 @@ Create an agent that automates building claude-flow from source, applying vladks
    - How to disable/remove API-dependent features?
    - Minimal build configuration
 
-## 📋 Investigation Plan
+## 📋 Extended Investigation Plan
 
-### Phase 1: Current Build Analysis
-- [ ] Read package.json build scripts
-- [ ] Identify build tools (tsc, webpack, etc.)
-- [ ] Map build process flow
-- [ ] Document build outputs
-- [ ] Test current build locally
+**See `EXTENDED-RESEARCH-PLAN.md` for complete details (2600 lines)**
 
-### Phase 2: Customization Points Research
-- [ ] Identify where to inject vladks code
-- [ ] Research build-time vs runtime approaches
-- [ ] Design hybrid strategy
-- [ ] Plan patch system architecture
-- [ ] Test customization injection
+### Phase 1: Source Code Archaeology (8-12 hours)
+- [ ] Agent Loading System (`agent-loader.ts`) - 2h
+- [ ] Command Discovery System - 1.5h
+- [ ] Hooks Execution System (`hook.ts`) - 2h
+- [ ] MCP Integration System - 2h
+- [ ] Configuration Hierarchy (`config.ts`) - 1.5h
+- [ ] Build Pipeline Analysis - 1h
 
-### Phase 3: Package Creation Process
-- [ ] Research npm pack vs custom installer
-- [ ] Design installable package structure
-- [ ] Include MCP server configuration
-- [ ] Add installation validation
-- [ ] Test package installation
+### Phase 2: Pattern Discovery & Synthesis (6-8 hours)
+- [ ] Extension Pattern Catalog - 3h
+- [ ] Maintenance Strategy Design - 2h
+- [ ] Decision Matrices Creation - 1.5h
+- [ ] Anti-Pattern Documentation - 0.5h
 
-### Phase 4: API-Free Optimization
-- [ ] Identify API-dependent features
-- [ ] Map MCP servers to API requirements
-- [ ] Design minimal build configuration
-- [ ] Create API-free profile
-- [ ] Test without API keys
+### Phase 3: Template & Tool Creation (4-6 hours)
+- [ ] Agent Templates (with frontmatter schema) - 1.5h
+- [ ] Command Templates - 1h
+- [ ] Hook Extension Templates - 1h
+- [ ] Profile Templates (JSON schema) - 1h
+- [ ] Build Patch Templates - 0.5h
 
-### Phase 5: Automation Agent Design
-- [ ] Design build automation agent
-- [ ] Include all customization steps
-- [ ] Add validation and testing
-- [ ] Create clear reporting
-- [ ] Test end-to-end
+### Phase 4: Documentation Synthesis (8-10 hours)
+- [ ] EXTENSION-DEVELOPMENT-GUIDE.md structure - 1h
+- [ ] Part 1: Architecture Overview - 1.5h
+- [ ] Part 2: Zero-Modification Extensions - 2.5h
+- [ ] Part 3: Code Modification Patterns - 1h
+- [ ] Part 4: Profile-Based Architecture - 1.5h
+- [ ] Part 5: Build & Package Process - 1h
+- [ ] Part 6: Maintenance Playbook - 1h
+- [ ] Part 7: Troubleshooting - 0.5h
+
+### Phase 5: Validation & Testing (6-8 hours) ⭐ NEW
+- [ ] Template Validation (test all templates) - 2h
+- [ ] Pattern Testing (measure maintenance cost) - 2h
+- [ ] Upstream Compatibility Testing - 1.5h
+- [ ] Documentation Review - 1h
+- [ ] Peer Review - 0.5h
 
 ## 📁 Investigation Files
 
+### Planning
 - `README.md` - This file (investigation overview)
+- `RESEARCH_PLAN.md` - Original research plan (v1.0)
+- `EXTENDED-RESEARCH-PLAN.md` ⭐ - Complete extended plan (v2.0, 2600 lines)
 - `notes.md` - Research findings and observations
-- `build-process.md` - Current build system documentation
-- `customization-points.md` - Where to inject vladks code
-- `package-creation.md` - How to create installable package
-- `api-optimization.md` - API-free build configuration
 
-## 🎯 End Goal
-
-Create: `vladks/agents/build-and-package.md`
-
-An agent that can be invoked to build and package the fork:
-```bash
-# User runs:
-claude code "use build-and-package to create vladks build"
-
-# Agent automatically:
-# 1. Validates environment (node, npm versions)
-# 2. Installs dependencies
-# 3. Applies vladks patches (from vladks-enhancements.md)
-# 4. Runs build process
-# 5. Includes vladks/features/
-# 6. Optimizes for API-free usage
-# 7. Creates installable package
-# 8. Tests package
-# 9. Provides installation instructions
-# 10. Reports build metrics
+### Research Documentation (Will be created)
 ```
+research/
+├── agent-system-architecture.md (500 lines)
+├── command-system-architecture.md (400 lines)
+├── hooks-system-complete.md (600 lines)
+├── mcp-tools-architecture.md (500 lines)
+├── settings-hierarchy-complete.md (500 lines)
+├── profile-system-specification.md (800 lines)
+├── build-system-complete.md (500 lines)
+├── zero-modification-patterns.md (700 lines)
+├── upstream-sync-patterns.md (500 lines)
+└── [9 more files] (~3300 lines)
+```
+
+### Templates (Will be created)
+```
+templates/
+├── agent-template.md
+├── command-template.md
+├── hook-extension-example.sh
+├── profile-*.json (4 profiles)
+├── build-patch-template.sh
+└── [8 more templates]
+```
+
+### Primary Deliverable (Will be created)
+- `EXTENSION-DEVELOPMENT-GUIDE.md` ⭐ - Complete extension reference (~2000 lines)
+
+## 🎯 End Goals (Expanded)
+
+### Primary Deliverable
+**EXTENSION-DEVELOPMENT-GUIDE.md** (~2000 lines)
+- Complete reference for extending claude-flow
+- Zero-modification patterns (agents, commands, hooks, MCP, settings)
+- Build & package automation
+- Upstream sync strategies
+- Profile-based optimization
+- Troubleshooting cookbook
+
+### Production Outputs
+1. **`vladks/agents/build-and-package.md`** - Automation agent
+   ```bash
+   # User invokes agent:
+   claude code "use build-and-package to create vladks build"
+
+   # Agent automatically:
+   # 1. Validates environment
+   # 2. Installs dependencies
+   # 3. Applies vladks patches
+   # 4. Runs build (SWC → dist/)
+   # 5. Includes vladks/features/
+   # 6. Optimizes per profile
+   # 7. Creates installable package
+   # 8. Tests package
+   # 9. Provides installation instructions
+   # 10. Reports build metrics
+   ```
+
+2. **`vladks/features/profile-system/`** - Profile implementation
+3. **`vladks/features/extension-patterns/`** - Reusable pattern library
+
+### Supporting Documentation
+- 18 research documents (~8300 lines total)
+- 13 production-ready templates
+- 4 validation reports
+- Complete decision matrices
 
 ## 🌟 Key Features
 
@@ -129,11 +192,21 @@ claude code "use build-and-package to create vladks build"
 
 ## 📝 Progress Log
 
-### 2025-10-08
+### 2025-10-08 (Extended Research Plan)
+- ✨ Created extended research plan (EXTENDED-RESEARCH-PLAN.md)
+- 🎯 Expanded scope: Build automation → Extension Development System
+- 📚 Defined 7 research areas (up from 4)
+- 📋 Created 5-phase research methodology (37-51 hours)
+- 🎪 Primary deliverable: EXTENSION-DEVELOPMENT-GUIDE.md (~2000 lines)
+- 📊 Expected outputs: 18 research docs (~8300 lines) + 13 templates
+- ⏱️ Timeline: 5-7 full work days
+- 🔜 Next: Begin Phase 1, Task 1.1 (Agent Loading System)
+
+### 2025-10-08 (Initial)
 - ✨ Created investigation directory
-- 📋 Defined investigation questions
-- 🎯 Outlined investigation plan
-- 🔜 Next: Analyze package.json build scripts
+- 📋 Defined initial investigation questions
+- 🎯 Outlined original investigation plan (v1.0)
+- 📝 Created RESEARCH_PLAN.md
 
 ## 💡 Key Design Principles
 

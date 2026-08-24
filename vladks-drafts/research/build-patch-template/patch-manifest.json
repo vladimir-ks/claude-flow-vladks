@@ -1,0 +1,81 @@
+{
+  "manifestVersion": "1.0.0",
+  "generatedDate": "2025-10-08T00:00:00.000Z",
+  "upstreamVersion": "2.5.0-alpha.131",
+  "vladksVersion": "1.0.0",
+  "patches": [
+    {
+      "id": "package_json",
+      "file": "package.json",
+      "patchFile": "package_json.patch",
+      "description": "Add vladks build scripts and include vladks/ in npm package",
+      "modificationTypes": ["scripts", "files"],
+      "conflictRisk": "high",
+      "upstreamSyncPriority": "critical",
+      "reasoning": "Build scripts are frequently updated upstream. Must manually merge after each upstream sync.",
+      "lastModified": "2025-10-08T00:00:00.000Z",
+      "affectedFeatures": [
+        "vladks-pre-build",
+        "vladks-post-build",
+        "vladks-package-inclusion"
+      ]
+    },
+    {
+      "id": "README_md",
+      "file": "README.md",
+      "patchFile": "README_md.patch",
+      "description": "Add fork information and vladks documentation link",
+      "modificationTypes": ["documentation"],
+      "conflictRisk": "medium",
+      "upstreamSyncPriority": "low",
+      "reasoning": "README rarely changes in ways that conflict with fork notice. Usually safe to auto-merge.",
+      "lastModified": "2025-10-08T00:00:00.000Z",
+      "affectedFeatures": [
+        "fork-documentation"
+      ]
+    },
+    {
+      "id": "CLAUDE_md",
+      "file": "CLAUDE.md",
+      "patchFile": "CLAUDE_md.patch",
+      "description": "Add vladks fork instructions and directory structure",
+      "modificationTypes": ["documentation", "instructions"],
+      "conflictRisk": "low",
+      "upstreamSyncPriority": "low",
+      "reasoning": "CLAUDE.md is stable. Fork section added at end, minimal conflict risk.",
+      "lastModified": "2025-10-08T00:00:00.000Z",
+      "affectedFeatures": [
+        "fork-instructions",
+        "directory-structure"
+      ]
+    }
+  ],
+  "statistics": {
+    "totalPatches": 3,
+    "highRisk": 1,
+    "mediumRisk": 1,
+    "lowRisk": 1,
+    "criticalPriority": 1,
+    "lowPriority": 2
+  },
+  "upstreamSyncNotes": {
+    "beforeSync": [
+      "Generate patches from current state: bash generate-patches.sh",
+      "Backup current package.json: cp package.json package.json.vladks",
+      "Revert patches (optional): git apply --reverse vladks/patches/*.patch"
+    ],
+    "duringSync": [
+      "Fetch upstream: git fetch upstream",
+      "Merge upstream: git merge upstream/main",
+      "Resolve conflicts manually (especially package.json)"
+    ],
+    "afterSync": [
+      "Re-apply patches: bash apply-patches.sh",
+      "If patches fail, manually re-apply modifications",
+      "Regenerate patches: bash generate-patches.sh",
+      "Test build: npm run build",
+      "Update compatibility matrix: node update-compatibility.js",
+      "Commit: git commit -m 'chore: sync with upstream vX.X.X'"
+    ]
+  }
+}

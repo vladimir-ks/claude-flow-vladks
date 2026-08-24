@@ -1,0 +1,35 @@
+{
+  "profileName": "minimal",
+  "description": "No MCP servers - maximum context for conversations, basic Claude Code only",
+  "version": "1.0.0",
+  "author": "vladks",
+  "contextSavings": "100% (132.9k tokens)",
+  "enabledMcpjsonServers": [],
+  "useCase": [
+    "Simple coding tasks",
+    "Maximum conversation space",
+    "Learning/exploration",
+    "When MCP features not needed"
+  ],
+  "features": {
+    "available": [
+      "Claude Code native Task tool",
+      "File operations (Read, Write, Edit)",
+      "Bash commands",
+      "Git operations",
+      "Package management (npm, etc)"
+    ],
+    "unavailable": [
+      "Swarm coordination",
+      "Memory persistence",
+      "Advanced workflows",
+      "GitHub automation",
+      "Neural training"
+    ]
+  },
+  "performanceImpact": {
+    "tokens": 0,
+    "tools": 0,
+    "startupTime": "fastest"
+  }
+}

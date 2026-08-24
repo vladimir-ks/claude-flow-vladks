@@ -1,10 +1,10 @@
 [
   {
-    "id": "cmd-swarm-1759243093288",
-    "type": "swarm",
+    "id": "cmd-hooks-1760002416223",
+    "type": "hooks",
     "success": true,
-    "duration": 8.570872000000008,
-    "timestamp": 1759243093297,
+    "duration": 17.972124999999977,
+    "timestamp": 1760002416241,
     "metadata": {}
   }
 ]

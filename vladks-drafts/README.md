@@ -56,34 +56,52 @@ vladks-drafts/
 **End Goal**: `vladks/agents/upstream-sync.md`
 
 ### 03-build-packaging
-**Status**: 🟡 Starting
-**Goal**: Automate build and package creation with vladks customizations
+**Status**: 🟢 Extended Research Plan Created
+**Goal**: Build comprehensive Extension Development System for claude-flow
 **Path**: `vladks-drafts/questions/03-build-packaging/`
 **Priority**: High (Priority 2)
 
-**Objectives**:
-- [ ] Understand current build process
-- [ ] Design customization injection points
-- [ ] Create installable package
-- [ ] Optimize for API-free usage
-- [ ] Validate and test package
+**Scope Evolution**: Build automation → Complete extension development system
 
-**End Goal**: `vladks/agents/build-and-package.md`
+**Objectives** (Expanded):
+- [ ] Document all extension points (agents, commands, hooks, MCP, settings)
+- [ ] Create zero-modification extension patterns
+- [ ] Design upstream sync strategies
+- [ ] Implement profile-based context optimization
+- [ ] Create production-ready templates for all extension types
+- [ ] Build comprehensive EXTENSION-DEVELOPMENT-GUIDE.md (~2000 lines)
+
+**Primary Deliverable**: `EXTENSION-DEVELOPMENT-GUIDE.md` (complete reference)
+
+**Production Outputs**:
+- `vladks/agents/build-and-package.md` - Automation agent
+- `vladks/features/profile-system/` - Profile implementation
+- `vladks/features/extension-patterns/` - Pattern library
+
+**Timeline**: 37-51 hours (5-7 full work days)
+**See**: `EXTENDED-RESEARCH-PLAN.md` (2600 lines, comprehensive)
 
 ### 04-profile-system
-**Status**: 🟡 Starting
+**Status**: ✅ Complete (Merged into Investigation 07)
 **Goal**: Design profile system for enabling/disabling agents and commands
 **Path**: `vladks-drafts/questions/04-profile-system/`
 **Priority**: Medium-High
 
 **Objectives**:
-- [ ] Research current agent/command loading
-- [ ] Design profile JSON schema
-- [ ] Implement profile loader and switcher
-- [ ] Create minimal, development, api-free, full profiles
-- [ ] Measure context reduction
+- [x] Research current agent/command loading
+- [x] Design profile JSON schema
+- [x] Implement profile loader and switcher (spec complete)
+- [x] Create minimal, development, api-free, full profiles (30+ profiles)
+- [x] Measure context reduction (60-89%)
 
-**End Goal**: `vladks/features/profile-system/`
+**Deliverables**:
+- `agent-loading-analysis.md` - Agent loading mechanism
+- `command-registration-analysis.md` - Command registration system
+- `mcp-config-passing.md` - Configuration flow analysis
+- **See**: `../07-mcp-context-mystery/` for complete profile system
+- **Production**: `../../../vladks/features/02-mcp-profile-system/`
+
+**End Goal**: ✅ `vladks/features/02-mcp-profile-system/` (specification complete)
 
 ### 05-mcp-server-analysis
 **Status**: 🟡 Starting
@@ -198,12 +216,27 @@ Located in: `vladks-drafts/research/`
 
 ## 📋 Investigation History
 
-### 2025-10-08
+### 2025-10-08 (Investigations 04 & 05 Merged)
+- ✅ **Investigation 04 Complete**: Profile System → Merged into Investigation 07
+- ✅ **Investigation 05 Complete**: MCP Server Analysis → Merged into Investigation 07
+- 🔍 **Gap Analysis Complete**: Agent loading, command registration, MCP config passing
+- 📋 Created 3 analysis documents (agent-loading, command-registration, mcp-config-passing)
+- 🎯 **Profile System**: 30+ profiles, 60-89% savings, specification complete
+- 📊 **MCP Analysis**: 216 tools across 5 servers, tool groups defined
+- ✅ Production spec ready: `vladks/features/02-mcp-profile-system/`
 
-**Initial Setup**:
+### 2025-10-08 (Investigation 03 Extended)
+- 🎯 **Extended Investigation 03**: Build automation → Extension Development System
+- 📚 Created EXTENDED-RESEARCH-PLAN.md (2600 lines, 5-phase methodology)
+- 🔍 Expanded scope: 7 research areas (agents, commands, hooks, MCP, settings, profiles, patterns)
+- 📊 Expected outputs: 18 research docs (~8300 lines) + 13 templates + 1 primary guide (~2000 lines)
+- ⏱️ Timeline: 37-51 hours (5-7 full work days)
+- 🎪 Primary deliverable: EXTENSION-DEVELOPMENT-GUIDE.md (comprehensive reference)
+
+### 2025-10-08 (Initial Setup)
 - ✨ Created vladks-drafts/ structure
 - 📝 Migrated 20 research documents from workspace/
-- 🎯 Created 5 investigations (01-05)
+- 🎯 Created 6 investigations (01-06)
 - 📋 Created vladks-enhancements.md manifest
 - ✂️ Updated root CLAUDE.md (surgical edits)
 - 🔒 Configured local-only git tracking
@@ -282,7 +315,8 @@ git push origin main
 - **Total Experiments**: 0 active
 - **Total Ideas**: 0 proposals
 - **Completion Rate**: 0% (0/6 questions resolved)
-- **In Progress**: 1 (06-enhanced-statusline)
+- **In Progress**: 2 (03-build-packaging extended plan, 06-enhanced-statusline implementation)
+- **Planning Complete**: 1 (03-build-packaging EXTENDED-RESEARCH-PLAN.md ready to execute)
 
 ---
 

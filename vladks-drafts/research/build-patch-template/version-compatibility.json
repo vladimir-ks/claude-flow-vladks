@@ -1,0 +1,174 @@
+{
+  "compatibilityMatrixVersion": "1.0.0",
+  "lastUpdated": "2025-10-08T00:00:00.000Z",
+  "upstreamRepository": "https://github.com/ruvnet/claude-flow",
+  "forkRepository": "https://github.com/vladimir-ks/claude-flow-vladks",
+  "compatibility": {
+    "2.5.0-alpha.131": {
+      "tested": true,
+      "compatible": true,
+      "patchesApplyCleanly": true,
+      "buildSucceeds": true,
+      "testsPass": true,
+      "notes": "Base version for vladks fork. All patches generated from this version.",
+      "testedDate": "2025-10-08",
+      "patches": {
+        "package_json.patch": "applies-cleanly",
+        "README_md.patch": "applies-cleanly",
+        "CLAUDE_md.patch": "applies-cleanly"
+      }
+    },
+    "2.5.0-alpha.130": {
+      "tested": false,
+      "compatible": "unknown",
+      "notes": "Not tested. Previous alpha version."
+    },
+    "2.5.0-alpha.129": {
+      "tested": false,
+      "compatible": "unknown",
+      "notes": "Not tested."
+    },
+    "2.4.0": {
+      "tested": false,
+      "compatible": "likely-incompatible",
+      "notes": "Major version change. Expect significant conflicts."
+    }
+  },
+  "upstreamVersionHistory": [
+    {
+      "version": "2.5.0-alpha.131",
+      "releaseDate": "2025-10-07",
+      "breakingChanges": [],
+      "notableChanges": [
+        "Added agentic-payments MCP integration",
+        "Fixed MCP server entry point"
+      ]
+    },
+    {
+      "version": "2.5.0-alpha.130",
+      "releaseDate": "2025-10-06",
+      "breakingChanges": [],
+      "notableChanges": [
+        "Added Phase 4 SDK Integration tools"
+      ]
+    }
+  ],
+  "conflictPatterns": {
+    "package.json": {
+      "frequency": "high",
+      "typicalConflicts": [
+        "scripts section (build, test, dev)",
+        "dependencies versions",
+        "version number"
+      ],
+      "resolutionStrategy": "manual-merge",
+      "notes": "Always conflicts. Manually merge scripts, keep vladks additions."
+    },
+    "README.md": {
+      "frequency": "low",
+      "typicalConflicts": [
+        "top section (badges, title)",
+        "feature lists"
+      ],
+      "resolutionStrategy": "keep-both",
+      "notes": "Usually safe. Keep vladks fork notice at top, merge rest."
+    },
+    "CLAUDE.md": {
+      "frequency": "low",
+      "typicalConflicts": [
+        "agent list additions"
+      ],
+      "resolutionStrategy": "keep-vladks",
+      "notes": "Stable file. Fork section at end rarely conflicts."
+    },
+    "src/**/*.ts": {
+      "frequency": "none",
+      "typicalConflicts": [],
+      "resolutionStrategy": "upstream-wins",
+      "notes": "No upstream source modifications in vladks fork."
+    }
+  },
+  "testMatrix": {
+    "buildTests": [
+      {
+        "name": "Clean Build",
+        "command": "npm run clean && npm run build",
+        "expectedDuration": "45-65s",
+        "mustPass": true
+      },
+      {
+        "name": "Incremental Build",
+        "command": "npm run build:esm && npm run build:cjs",
+        "expectedDuration": "6-10s",
+        "mustPass": true
+      },
+      {
+        "name": "Upstream Build",
+        "command": "npm run build:upstream",
+        "expectedDuration": "40-60s",
+        "mustPass": true,
+        "notes": "Verify upstream build still works"
+      },
+      {
+        "name": "vladks Build",
+        "command": "npm run vladks:pre-build && npm run build:esm && npm run vladks:post-build",
+        "expectedDuration": "20-30s",
+        "mustPass": true
+      }
+    ],
+    "functionalTests": [
+      {
+        "name": "CLI Version",
+        "command": "./bin/claude-flow --version",
+        "expectedOutput": "contains 'vladks'",
+        "mustPass": true
+      },
+      {
+        "name": "Agent List",
+        "command": "./bin/claude-flow agents list",
+        "expectedOutput": "includes vladks agents",
+        "mustPass": true
+      },
+      {
+        "name": "Help Text",
+        "command": "./bin/claude-flow --help",
+        "expectedOutput": "mentions fork",
+        "mustPass": false,
+        "notes": "Nice to have, not critical"
+      }
+    ],
+    "integrationTests": [
+      {
+        "name": "npm Pack",
+        "command": "npm pack --dry-run",
+        "expectedOutput": "includes vladks/",
+        "mustPass": true
+      },
+      {
+        "name": "Local Install",
+        "command": "cd /tmp && npm install /path/to/claude-flow-*.tgz",
+        "expectedOutput": "vladks/ present in node_modules",
+        "mustPass": true
+      }
+    ]
+  },
+  "recommendations": {
+    "beforeUpstreamSync": [
+      "Review upstream changelog for breaking changes",
+      "Check if package.json scripts changed",
+      "Backup vladks-enhancements.md",
+      "Generate fresh patches from current state"
+    ],
+    "afterUpstreamSync": [
+      "Run all tests in testMatrix",
+      "Verify vladks features still work",
+      "Update this compatibility matrix",
+      "Document any new conflicts in conflictPatterns"
+    ],
+    "continuousIntegration": [
+      "Set up GitHub Actions to test against latest upstream",
+      "Alert on incompatible upstream changes",
+      "Auto-generate compatibility reports"
+    ]
+  }
+}
