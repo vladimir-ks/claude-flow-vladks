@@ -32,6 +32,10 @@
 
 See `vladks/CLAUDE.md` and `vladks-drafts/CLAUDE.md` for detailed instructions.
 
+Stage B convergence evidence for the 2026-08-24 standalone-checkout reconciliation is indexed at
+`_refs/stage-b-20260824/_index.md`. Load it only when auditing preservation, semantic disposition,
+native-check baselines, placement, or retirement.
+
 ### 📋 Fork Modifications Tracking
 **All fork modifications are tracked in**: `vladks-enhancements.md`
 - Modified upstream files
